@@ -1,0 +1,128 @@
+ANALIZADOR BEHAVIORSPACE V2.0
+Modelo ABM: Ocupación de espacios UCB - Sede La Paz
+
+1. ESTRUCTURA DE CARPETAS
+
+Crea esta estructura en tu computadora:
+
+Proyecto_UCB/
+    analizar_behavior_space_v2.py
+    csv/
+        UCB_Prueba_1dia.csv
+        UCB_Factorial_Compacto_14dias.csv
+        UCB_Sensibilidad_Mochilas_14dias.csv
+        UCB_Ruido_Acoplamiento_14dias.csv
+        UCB_Agrupacion_Desvios_14dias.csv
+
+La carpeta "resultados" se crea automáticamente al ejecutar el analizador.
+
+2. INSTALAR LIBRERÍAS
+
+En la terminal de Thonny o de Windows ejecuta:
+
+    python -m pip install pandas numpy scipy matplotlib seaborn
+
+En Thonny también puedes instalar cada librería desde Tools / Manage packages.
+
+3. EJECUTAR EN THONNY
+
+Abre analizar_behavior_space_v2.py y presiona F5.
+El programa buscará los CSV dentro de la carpeta "csv" que esté junto al .py.
+
+4. EJECUTAR DESDE LA TERMINAL
+
+    python analizar_behavior_space_v2.py --csv-dir "C:\\ruta\\Proyecto_UCB\\csv" --output-dir "C:\\ruta\\Proyecto_UCB\\resultados"
+
+Para ejecutar solo un experimento:
+
+    python analizar_behavior_space_v2.py --csv-dir "C:\\ruta\\Proyecto_UCB\\csv" --output-dir "C:\\ruta\\Proyecto_UCB\\resultados" --experiment factorial_compacto
+
+Los nombres válidos son:
+    prueba_1dia
+    factorial_compacto
+    sensibilidad_mochilas
+    ruido_acoplamiento
+    agrupacion_desvios
+
+5. QUÉ DEBE EXPORTAR BEHAVIORSPACE
+
+Para que el análisis sea completo, cada CSV debería contener:
+
+- [run number]: identificador de ejecución.
+- [step] y/o ticks: paso de simulación.
+- Los factores independientes del experimento, por ejemplo tiempo-max-mochila,
+  ruido-agora-base, acople-ruido-agora-biblio, prob-en-grupo y regla-desvio.
+- dias-simulacion, cuando corresponda.
+- Las métricas que se desean estudiar: ocupación por piso, ocupación física,
+  puestos por mochila, puestos reservados, ruido por piso, flujos, llegadas,
+  rechazos, tasa de rechazo y estados de agentes.
+- Recomendado: horario-abierto? como métrica. Así el programa también puede
+  calcular indicadores exclusivamente durante el horario operativo.
+
+IMPORTANTE: los monitores de la pestaña Interface no se incorporan
+necesariamente al CSV. Debes añadir los reporters deseados en la sección
+Metrics del experimento BehaviorSpace.
+
+Para estudiar evolución temporal, configura BehaviorSpace para registrar
+métricas en cada paso/tick. Si el CSV solo contiene una fila final por ejecución,
+se podrán calcular estadísticas finales, pero no promedios, máximos ni tendencias
+de toda la trayectoria.
+
+6. REPETICIONES
+
+Cada combinación de parámetros debe tener varias ejecuciones independientes.
+El número adecuado depende de la variabilidad del modelo y de la precisión que
+se desea; no hay un número universal. El programa informa cuántas ejecuciones
+encuentra y muestra el tamaño de muestra de cada resumen.
+
+7. ARCHIVOS DE SALIDA PRINCIPALES
+
+Dentro de resultados/<experimento>/ encontrarás:
+
+- reporte.md: interpretación automática y advertencias.
+- resultados_finales_por_ejecucion.csv: última observación de cada ejecución.
+- indicadores_temporales_por_ejecucion.csv: medias, medianas, máximos,
+  percentiles y dispersión de cada trayectoria.
+- resumen_final_por_combinacion.csv o tabla equivalente: comparación final
+  por configuración experimental.
+- resumen_temporal_por_combinacion.csv o tabla equivalente: indicadores
+  temporales agregados por configuración.
+- efectos_principales_welch.csv: comparación de niveles bajos y altos.
+- modelo_factorial_efectos_interacciones.csv / regresion_ruido_con_interaccion.csv:
+  modelo de efectos e interacciones; incluye curvatura cuando hay más de dos
+  niveles numéricos.
+- tendencias_mochilas.csv: relación entre tiempo máximo de mochila y métricas.
+- pruebas_reglas_desvio_kruskal.csv y comparaciones_pareadas_reglas_mann_whitney.csv:
+  comparación global y por pares de las reglas.
+- control_calidad_ejecuciones.csv: pasos finales y cumplimiento del horizonte.
+- diagnostico_columnas.csv: faltantes, tipos y cantidad de valores distintos.
+- validacion_tasa_rechazo.csv: compara el reporter del modelo con el cálculo
+  100 * rechazos-acumulados / total-llegadas.
+- plots/: gráficos PNG.
+
+8. INTERPRETACIÓN IMPORTANTE DEL MODELO
+
+- puestos-fisicamente-ocupados: puestos con una persona físicamente sentada.
+- puestos-por-mochila: puestos desocupados físicamente pero bloqueados por mochila.
+- puestos-reservados: destinos reservados durante el desplazamiento; no son
+  ocupación física y tampoco forman parte de puestos-usados-total en el modelo.
+- puestos-usados-total: ocupación física más puestos con mochila.
+- count turtles with [en-grupo?]: cantidad de integrantes pertenecientes a grupos,
+  no número de grupos.
+- flujo-a-agora y flujo-a-biblioteca: movimientos acumulados entre ambientes,
+  no ocupación ni personas únicas.
+- tasa-rechazo: rechazos acumulados / llegadas acumuladas; según la lógica del
+  modelo, no incluye salidas normales ni evacuación por cierre.
+- usuarios-en-cierre: usuarios contabilizados en el último cierre registrado.
+- total-usuarios-cierre: acumulado de usuarios presentes en todos los cierres.
+
+Las medias temporales globales incluyen todo el horizonte (horario abierto,
+noches y fines de semana). Si se exporta horario-abierto?, se generan también
+indicadores restringidos al horario operativo.
+
+9. LIMITACIÓN
+
+Este programa prepara análisis, tablas y gráficos; no puede concluir qué regla
+es "mejor" sin definir primero el criterio de éxito (por ejemplo, minimizar
+rechazos, reducir ruido o mantener ocupación alta sin saturación). Además, una
+correlación o un valor p no demuestra por sí solo causalidad.

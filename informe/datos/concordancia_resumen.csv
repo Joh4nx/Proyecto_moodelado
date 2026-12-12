@@ -1,0 +1,17 @@
+﻿indicador,clave,r,MAE,sesgo,RMSE,error_max,min_netlogo,max_netlogo
+Ocupación media Biblioteca (%),pct_media_biblio,0.9986,0.1352,0.0646,0.1846,0.4734,22.5713,33.7697
+Ocupación media Ágora (%),pct_media_agora,0.9995,0.052,0.0196,0.0618,0.1432,2.7354,7.2419
+Ocupación media Piso 1 (%),pct_media_p1,0.9986,0.4559,0.4074,0.5283,0.9825,17.1323,38.1024
+Ocupación media Piso 2 (%),pct_media_p2,0.995,0.3756,0.1003,0.4611,1.0704,35.6853,50.3058
+Ocupación media Piso 3 (%),pct_media_p3,0.9925,0.2307,-0.1187,0.2927,0.8036,19.3476,27.5331
+Ocupación media Piso 4 (%),pct_media_p4,0.963,0.2868,0.2169,0.3408,0.7923,16.0763,19.8567
+Ocupación media Piso 5 (%),pct_media_p5,0.6618,0.4074,-0.3793,0.5004,1.0957,9.9393,11.8184
+Puestos con mochila (media),mochilas_media,0.9768,0.0328,0.0313,0.0378,0.0745,0.4366,0.8128
+Ruido medio Ágora,ruido_p0,1.0,0.1349,0.129,0.157,0.4488,32.8579,73.17
+Ruido medio Piso 1,ruido_p1,0.9999,0.2788,-0.2788,0.2998,0.5088,29.194,63.6988
+Ruido medio Piso 2,ruido_p2,0.9999,0.0865,-0.03,0.1066,0.2642,24.7705,49.65
+Ruido medio Piso 3,ruido_p3,0.9998,0.0973,-0.0065,0.1193,0.2908,37.9526,56.7533
+Ruido medio Piso 4,ruido_p4,0.9998,0.0911,0.0903,0.1087,0.2782,32.0695,42.947
+Ruido medio Piso 5,ruido_p5,0.9985,0.0754,-0.0406,0.1014,0.2841,22.304,28.0461
+Movimientos hacia el Ágora,flujo-a-agora,0.9997,63.0615,-53.5697,117.0414,466.8609,4313.3333,11056.0
+Movimientos hacia la Biblioteca,flujo-a-biblioteca,0.9997,66.042,-65.2537,100.5123,351.2789,0.0,7076.3333

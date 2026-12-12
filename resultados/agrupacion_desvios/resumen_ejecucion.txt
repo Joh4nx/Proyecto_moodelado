@@ -1,0 +1,6 @@
+Experimento: agrupacion_desvios
+Archivo: UCB_Agrupacion_Desvios_14dias.csv
+Filas: 36315
+Ejecuciones: 27
+Factores encontrados: prob-en-grupo, regla-desvio
+Métricas temporales calculadas: sí

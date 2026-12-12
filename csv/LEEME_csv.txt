@@ -1,0 +1,8 @@
+CSV de BehaviorSpace del modelo UCB_ABM_Ocupacion_Espacios.nlogo.nlogox (NetLogo 7.0.4)
+
+Son las corridas de 14 dias usadas en el informe. Para que los archivos no pesen mas de 600 MB,
+guardan una fila cada 15 minutos simulados (UCB_Prueba_1dia tiene todas las filas).
+El ultimo paso (20160) esta incluido, asi que los valores finales y los contadores acumulados son exactos.
+
+La carpeta resultados se genera con:  python analizar_behavior_space_v2.py
+Las corridas completas se pueden repetir con informe/experimentos_netlogo/experimentos_informe_behaviorspace.xml

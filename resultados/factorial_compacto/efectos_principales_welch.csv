@@ -1,0 +1,117 @@
+factor,metrica,nivel_bajo,nivel_alto,n_bajo,n_alto,media_bajo,media_alto,diferencia_alto_menos_bajo,ic95_inf_diferencia,ic95_sup_diferencia,p_value,hedges_g,p_ajustado_holm_por_metrica,significativo_5pct_holm
+tiempo-max-mochila,ocupacion-piso-0,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,ocupacion-piso-1,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,ocupacion-piso-2,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,ocupacion-piso-3,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,ocupacion-piso-4,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,ocupacion-piso-5,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,puestos-fisicamente-ocupados,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,puestos-por-mochila,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,puestos-reservados,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,ruido-promedio-agora,10,25,24,24,50.0,50.0,0.0,-11.871410585610553,11.871410585610553,1.0,0.0,1.0,False
+tiempo-max-mochila,ruido-promedio-piso-1,10,25,24,24,34.5,34.5,0.0,-8.524507726476816,8.524507726476816,1.0,0.0,1.0,False
+tiempo-max-mochila,ruido-promedio-piso-2,10,25,24,24,23.75,23.75,0.0,-5.967155408533772,5.967155408533772,1.0,0.0,1.0,False
+tiempo-max-mochila,ruido-promedio-piso-3,10,25,24,24,38.25,38.25,0.0,-4.262253863238408,4.262253863238408,1.0,0.0,1.0,False
+tiempo-max-mochila,ruido-promedio-piso-4,10,25,24,24,31.75,31.75,0.0,-2.557352317943045,2.557352317943045,1.0,0.0,1.0,False
+tiempo-max-mochila,ruido-promedio-piso-5,10,25,24,24,21.875,21.875,0.0,-1.2786761589715225,1.2786761589715225,1.0,0.0,1.0,False
+tiempo-max-mochila,"count turtles with [estado = ""buscando""]",10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,"count turtles with [estado = ""ocupado""]",10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,"count turtles with [estado = ""descansando""]",10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,"count turtles with [estado = ""en_transito""]",10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,"count turtles with [estado = ""saliendo""]",10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,count turtles with [en-grupo?],10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,count turtles,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,total-llegadas,10,25,24,24,17302.375,17243.333333333332,-59.04166666666788,-143.4637337841051,25.380400450769358,0.1659238240221054,-0.39973106109132844,0.6449041042594151,False
+tiempo-max-mochila,rechazos-acumulados,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,tasa-rechazo,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+tiempo-max-mochila,flujo-a-agora,10,25,24,24,4656.75,4613.5,-43.25,-80.3035092574387,-6.196490742561295,0.02315041145987454,-0.667203156072542,0.09260164583949816,False
+tiempo-max-mochila,flujo-a-biblioteca,10,25,24,24,2728.9583333333335,2701.125,-27.833333333333485,-545.4953461932062,489.8286795265392,0.9142854177953843,-0.03073060379645029,1.0,False
+tiempo-max-mochila,total-usuarios-cierre,10,25,24,24,585.3333333333334,562.7083333333334,-22.625,-67.35039686565045,22.10039686565046,0.3138805805078356,-0.2891286245522422,0.6277611610156713,False
+tiempo-max-mochila,usuarios-en-cierre,10,25,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ocupacion-piso-0,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ocupacion-piso-1,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ocupacion-piso-2,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ocupacion-piso-3,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ocupacion-piso-4,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ocupacion-piso-5,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,puestos-fisicamente-ocupados,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,puestos-por-mochila,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,puestos-reservados,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,ruido-promedio-agora,30,70,24,24,30.0,70.0,40.0,40.0,40.0,0.0,,0.0,True
+ruido-agora-base,ruido-promedio-piso-1,30,70,24,24,29.5,39.5,10.0,1.9049628868836521,18.095037113116348,0.01711261747932986,0.7152217367522764,0.05133785243798958,False
+ruido-agora-base,ruido-promedio-piso-2,30,70,24,24,20.25,27.25,7.0,1.3334740208185565,12.666525979181444,0.017112617479329868,0.7152217367522764,0.051337852437989606,False
+ruido-agora-base,ruido-promedio-piso-3,30,70,24,24,35.75,40.75,5.0,0.9524814434418261,9.047518556558174,0.01711261747932986,0.7152217367522764,0.05133785243798958,False
+ruido-agora-base,ruido-promedio-piso-4,30,70,24,24,30.25,33.25,3.0,0.5714888660650956,5.428511133934904,0.01711261747932986,0.7152217367522764,0.05133785243798958,False
+ruido-agora-base,ruido-promedio-piso-5,30,70,24,24,21.125,22.625,1.5,0.2857444330325478,2.714255566967452,0.01711261747932986,0.7152217367522764,0.05133785243798958,False
+ruido-agora-base,"count turtles with [estado = ""buscando""]",30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,"count turtles with [estado = ""ocupado""]",30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,"count turtles with [estado = ""descansando""]",30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,"count turtles with [estado = ""en_transito""]",30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,"count turtles with [estado = ""saliendo""]",30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,count turtles with [en-grupo?],30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,count turtles,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,total-llegadas,30,70,24,24,17290.0,17255.708333333332,-34.29166666666788,-119.99307261904401,51.409739285708255,0.4244159979997726,-0.2289207221998022,0.8488319959995452,False
+ruido-agora-base,rechazos-acumulados,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,tasa-rechazo,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+ruido-agora-base,flujo-a-agora,30,70,24,24,4613.833333333333,4656.416666666667,42.58333333333394,5.457796137893624,79.70887052877426,0.025506433425658507,0.6557159601103009,0.09260164583949816,False
+ruido-agora-base,flujo-a-biblioteca,30,70,24,24,1845.5833333333333,3584.5,1738.9166666666667,1697.519118024972,1780.3142153083616,2.6493308461910112e-46,24.115781148073086,1.0597323384764045e-45,True
+ruido-agora-base,total-usuarios-cierre,30,70,24,24,596.375,551.6666666666666,-44.70833333333337,-88.24060720494782,-1.1760594617189284,0.04441974203144642,-0.5910111707304956,0.13325922609433927,False
+ruido-agora-base,usuarios-en-cierre,30,70,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ocupacion-piso-0,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ocupacion-piso-1,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ocupacion-piso-2,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ocupacion-piso-3,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ocupacion-piso-4,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ocupacion-piso-5,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,puestos-fisicamente-ocupados,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,puestos-por-mochila,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,puestos-reservados,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,ruido-promedio-agora,0,0.5,24,24,50.0,50.0,0.0,-11.871410585610553,11.871410585610553,1.0,0.0,1.0,False
+acople-ruido-agora-biblio,ruido-promedio-piso-1,0,0.5,24,24,22.0,47.0,25.0,20.686550704787635,29.313449295212365,2.2488419878116737e-11,3.4043540421795386,8.995367951246695e-11,True
+acople-ruido-agora-biblio,ruido-promedio-piso-2,0,0.5,24,24,15.0,32.5,17.5,14.480585493351345,20.519414506648655,2.2488419878116737e-11,3.404354042179539,8.995367951246695e-11,True
+acople-ruido-agora-biblio,ruido-promedio-piso-3,0,0.5,24,24,32.0,44.5,12.5,10.343275352393817,14.656724647606183,2.2488419878116737e-11,3.4043540421795386,8.995367951246695e-11,True
+acople-ruido-agora-biblio,ruido-promedio-piso-4,0,0.5,24,24,28.0,35.5,7.5,6.2059652114362915,8.794034788563708,2.2488419878116737e-11,3.4043540421795386,8.995367951246695e-11,True
+acople-ruido-agora-biblio,ruido-promedio-piso-5,0,0.5,24,24,20.0,23.75,3.75,3.1029826057181458,4.397017394281854,2.2488419878116737e-11,3.4043540421795386,8.995367951246695e-11,True
+acople-ruido-agora-biblio,"count turtles with [estado = ""buscando""]",0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,"count turtles with [estado = ""ocupado""]",0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,"count turtles with [estado = ""descansando""]",0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,"count turtles with [estado = ""en_transito""]",0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,"count turtles with [estado = ""saliendo""]",0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,count turtles with [en-grupo?],0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,count turtles,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,total-llegadas,0,0.5,24,24,17270.583333333332,17275.125,4.541666666667879,-81.82139260353054,90.9047259368663,0.916038856971233,0.030110500412620655,0.916038856971233,False
+acople-ruido-agora-biblio,rechazos-acumulados,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,tasa-rechazo,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+acople-ruido-agora-biblio,flujo-a-agora,0,0.5,24,24,4618.5,4651.75,33.25,-4.698989206949896,71.1989892069499,0.08443004937887569,0.5007920445487692,0.16886009875775138,False
+acople-ruido-agora-biblio,flujo-a-biblioteca,0,0.5,24,24,2699.1666666666665,2730.9166666666665,31.75,-485.9013472882916,549.4013472882916,0.9022790242864976,0.035056314753191965,1.0,False
+acople-ruido-agora-biblio,total-usuarios-cierre,0,0.5,24,24,639.25,508.7916666666667,-130.45833333333331,-154.16267061509012,-106.75399605157651,2.4852299899326016e-12,-3.190087867821894,9.940919959730406e-12,True
+acople-ruido-agora-biblio,usuarios-en-cierre,0,0.5,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ocupacion-piso-0,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ocupacion-piso-1,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ocupacion-piso-2,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ocupacion-piso-3,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ocupacion-piso-4,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ocupacion-piso-5,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,puestos-fisicamente-ocupados,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,puestos-por-mochila,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,puestos-reservados,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,ruido-promedio-agora,0.1,0.4,24,24,50.0,50.0,0.0,-11.871410585610553,11.871410585610553,1.0,0.0,1.0,False
+prob-en-grupo,ruido-promedio-piso-1,0.1,0.4,24,24,34.5,34.5,0.0,-8.524507726476816,8.524507726476816,1.0,0.0,1.0,False
+prob-en-grupo,ruido-promedio-piso-2,0.1,0.4,24,24,23.75,23.75,0.0,-5.967155408533772,5.967155408533772,1.0,0.0,1.0,False
+prob-en-grupo,ruido-promedio-piso-3,0.1,0.4,24,24,38.25,38.25,0.0,-4.262253863238408,4.262253863238408,1.0,0.0,1.0,False
+prob-en-grupo,ruido-promedio-piso-4,0.1,0.4,24,24,31.75,31.75,0.0,-2.557352317943045,2.557352317943045,1.0,0.0,1.0,False
+prob-en-grupo,ruido-promedio-piso-5,0.1,0.4,24,24,21.875,21.875,0.0,-1.2786761589715225,1.2786761589715225,1.0,0.0,1.0,False
+prob-en-grupo,"count turtles with [estado = ""buscando""]",0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,"count turtles with [estado = ""ocupado""]",0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,"count turtles with [estado = ""descansando""]",0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,"count turtles with [estado = ""en_transito""]",0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,"count turtles with [estado = ""saliendo""]",0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,count turtles with [en-grupo?],0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,count turtles,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,total-llegadas,0.1,0.4,24,24,17243.0,17302.708333333332,59.70833333333212,-24.717568087037748,144.134234753702,0.16122602606485378,0.4044425218407954,0.6449041042594151,False
+prob-en-grupo,rechazos-acumulados,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,tasa-rechazo,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False
+prob-en-grupo,flujo-a-agora,0.1,0.4,24,24,4630.083333333333,4640.166666666667,10.08333333333394,-29.024704326519547,49.19137099318743,0.6061697282122667,0.14741086807212125,0.6061697282122667,False
+prob-en-grupo,flujo-a-biblioteca,0.1,0.4,24,24,2661.0833333333335,2769.0,107.91666666666652,-408.82912354180974,624.6624568751428,0.6761673520410402,0.1193635496722649,1.0,False
+prob-en-grupo,total-usuarios-cierre,0.1,0.4,24,24,573.75,574.2916666666666,0.5416666666666288,-44.691653645228044,45.7749869785613,0.9808711484001195,0.006845372818637848,0.9808711484001195,False
+prob-en-grupo,usuarios-en-cierre,0.1,0.4,24,24,0.0,0.0,0.0,0.0,0.0,,,,False

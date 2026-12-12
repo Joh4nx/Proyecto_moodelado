@@ -1,0 +1,17 @@
+metrica,spearman_rho,p_value,n,p_ajustado_holm
+count turtles,,,27,
+count turtles with [en-grupo?],,,27,
+"count turtles with [estado = ""buscando""]",,,27,
+"count turtles with [estado = ""ocupado""]",,,27,
+"count turtles with [estado = ""en_transito""]",,,27,
+ocupacion-piso-0,,,27,
+ocupacion-piso-1,,,27,
+ocupacion-piso-2,,,27,
+ocupacion-piso-3,,,27,
+flujo-a-agora,-0.005823804648455101,0.977000488407203,27,1.0
+flujo-a-biblioteca,0.11275418350964131,0.5755099622439853,27,1.0
+total-llegadas,-0.04659043718764081,0.817500777662363,27,1.0
+rechazos-acumulados,,,27,
+tasa-rechazo,,,27,
+usuarios-en-cierre,,,27,
+total-usuarios-cierre,0.09028275252164059,0.6542678197513208,27,1.0

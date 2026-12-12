@@ -1,0 +1,3282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="true">
+  <code><![CDATA[; ============================================================
+; MODELO ABM: OCUPACION DE ESPACIOS UCB - SEDE LA PAZ
+; Biblioteca (pisos 1-5) y Agora (piso 0)
+; Unidad temporal: 1 tick = 1 minuto
+; ============================================================
+
+
+; ============================================================
+; 1. VARIABLES GLOBALES
+; ============================================================
+
+globals [
+  ; Tiempo y calendario
+  ticks-por-minuto
+  dia-simulado
+  dia-semana
+  minuto-del-dia
+  hora-simulada
+  horario-abierto?
+  jornada-cerrada?
+
+  ; Capacidades
+  cap-agora
+  cap-piso-1
+  cap-piso-2
+  cap-piso-3
+  cap-piso-4
+  cap-piso-5
+
+  ; Llegadas
+  tasa-llegada
+
+  ; Identificador de grupos
+  contador-grupos
+
+  ; Indicadores acumulados
+  flujo-a-agora
+  flujo-a-biblioteca
+  total-llegadas
+  rechazos-acumulados
+
+  ; Cierre
+  usuarios-en-cierre
+  total-usuarios-cierre
+]
+
+
+; ============================================================
+; 2. VARIABLES PROPIAS DE LOS AGENTES
+; ============================================================
+
+turtles-own [
+  objetivo
+  estado
+  piso-actual
+
+  tiempo-objetivo
+  tiempo-permanencia
+
+  cansancio
+  sensibilidad-ruido
+  tolerancia-busqueda
+  prob-dejar-mochila
+
+  en-grupo?
+  id-grupo
+  miembros-grupo
+
+  tick-llegada
+  tiempo-busqueda
+  desvios
+  piso-forzado
+
+  destino-patch
+  puesto-actual
+  patch-mochila
+
+  tiempo-ausente
+  pausa-programada?
+  pausa-activa?
+
+  fue-atendido?
+  rechazo-contabilizado?
+]
+
+
+; ============================================================
+; 3. VARIABLES PROPIAS DE LOS PATCHES
+; ============================================================
+
+patches-own [
+  piso
+  tipo-puesto
+
+  ocupado?
+  reservado?
+  mochila-sin-uso?
+
+  ruido-patch
+
+  ; Variables auxiliares
+  sector-id
+  tiempo-mochila
+]
+
+
+; ============================================================
+; 4. PROCEDIMIENTO SETUP
+; ============================================================
+
+to setup
+
+  clear-all
+
+  ; Mundo de 40 x 20 patches
+  resize-world 0 39 0 19
+
+  ; Tiempo inicial: lunes a las 07:00
+  set ticks-por-minuto 1
+  set dia-simulado 1
+  set dia-semana 1
+  set minuto-del-dia 420
+  set hora-simulada "07:00"
+  set horario-abierto? true
+  set jornada-cerrada? false
+
+  ; Capacidades exactas
+  set cap-agora 200
+  set cap-piso-1 60
+  set cap-piso-2 80
+  set cap-piso-3 80
+  set cap-piso-4 30
+  set cap-piso-5 30
+
+  ; Inicialización de contadores
+  set tasa-llegada 0
+  set contador-grupos 0
+
+  set flujo-a-agora 0
+  set flujo-a-biblioteca 0
+
+  set total-llegadas 0
+  set rechazos-acumulados 0
+
+  set usuarios-en-cierre 0
+  set total-usuarios-cierre 0
+
+  ; Construir espacios físicos
+  configurar-espacios
+
+  ; Ruido inicial
+  actualizar-ruido
+
+  reset-ticks
+
+end
+
+
+; ============================================================
+; 5. CONSTRUCCION DE ESPACIOS Y CAPACIDADES
+; ============================================================
+
+to configurar-espacios
+
+  ; Inicialización general de todos los patches
+
+  ask patches [
+
+    set ocupado? false
+    set reservado? false
+    set mochila-sin-uso? false
+
+    set tiempo-mochila 0
+    set ruido-patch 0
+
+    set sector-id -1
+
+    set tipo-puesto "circulacion"
+
+    ; Asignación de pisos según posición vertical
+
+    if pycor <= 5 [
+      set piso 0
+    ]
+
+    if pycor >= 6 and pycor <= 9 [
+      set piso 1
+      set tipo-puesto "circulacion-p1"
+    ]
+
+    if pycor >= 10 and pycor <= 13 [
+      set piso 2
+    ]
+
+    if pycor >= 14 and pycor <= 17 [
+      set piso 3
+    ]
+
+    if pycor = 18 [
+      set piso 4
+    ]
+
+    if pycor = 19 [
+      set piso 5
+    ]
+
+    ; División del Ágora en ocho sectores espaciales
+
+    if piso = 0 [
+      set sector-id (floor (pxcor / 5)) + 1
+    ]
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.1 AGORA: 200 ESPACIOS
+  ; ----------------------------------------------------------
+
+  ; 70 plazas en bancos
+
+  ask (n-of 70 (patches with [
+    piso = 0 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "banco-agora"
+    set pcolor sky
+  ]
+
+  ; 60 plazas en sillas
+
+  ask (n-of 60 (patches with [
+    piso = 0 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "silla-agora"
+    set pcolor cyan
+  ]
+
+  ; 70 espacios recreativos
+
+  ask (n-of 70 (patches with [
+    piso = 0 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "espacio-agora"
+    set pcolor orange
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.2 PISO 1: 60 MESAS DE LIBROS
+  ; ----------------------------------------------------------
+
+  ask (n-of 60 (patches with [
+    piso = 1 and tipo-puesto = "circulacion-p1"
+  ])) [
+    set tipo-puesto "mesa-libro"
+    set pcolor brown
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.3 PISO 2: 80 ESCRITORIOS DE ESTUDIO
+  ; ----------------------------------------------------------
+
+  ask (n-of 80 (patches with [
+    piso = 2 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "escritorio-estudio"
+    set pcolor blue
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.4 PISO 3: 44 ESCRITORIOS Y 36 PLAZAS GRUPALES
+  ; ----------------------------------------------------------
+
+  ; Se crean seis cuartos de 3 x 2 patches.
+  ; Cada cuarto representa seis plazas.
+
+  let id-cuarto 300
+
+  foreach [14] [ y-base ->
+
+    foreach [0 3 6 9 12 15] [ x-base ->
+
+      set id-cuarto id-cuarto + 1
+
+      ask patches with [
+        piso = 3 and
+        pxcor >= x-base and
+        pxcor <= x-base + 2 and
+        pycor >= y-base and
+        pycor <= y-base + 1
+      ] [
+        set tipo-puesto "cuarto-grupal"
+        set sector-id id-cuarto
+        set pcolor lime
+      ]
+
+    ]
+  ]
+
+  ; Los escritorios individuales se asignan
+  ; fuera de los seis cuartos.
+
+  ask (n-of 44 (patches with [
+    piso = 3 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "escritorio-p3"
+    set pcolor green
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.5 PISO 4: 30 COMPUTADORAS
+  ; ----------------------------------------------------------
+
+  ask (n-of 30 (patches with [
+    piso = 4 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "pc-virtual"
+    set pcolor violet
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.6 PISO 5: 30 SILLONES
+  ; ----------------------------------------------------------
+
+  ask (n-of 30 (patches with [
+    piso = 5 and tipo-puesto = "circulacion"
+  ])) [
+    set tipo-puesto "sillon-descanso"
+    set pcolor pink
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.7 COLOREAR ESPACIOS DE CIRCULACION
+  ; ----------------------------------------------------------
+
+  ask patches with [
+    tipo-puesto = "circulacion" or
+    tipo-puesto = "circulacion-p1"
+  ] [
+    set pcolor gray
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 5.8 VERIFICAR CAPACIDADES
+  ; ----------------------------------------------------------
+
+  if (count patches with [piso = 0 and
+    member? tipo-puesto
+    ["banco-agora" "silla-agora" "espacio-agora"]])
+    != cap-agora [
+      error "Error: capacidad incorrecta del Agora."
+  ]
+
+  if (count patches with [
+    piso = 1 and tipo-puesto = "mesa-libro"
+  ]) != cap-piso-1 [
+    error "Error: capacidad incorrecta del piso 1."
+  ]
+
+  if (count patches with [
+    piso = 2 and tipo-puesto = "escritorio-estudio"
+  ]) != cap-piso-2 [
+    error "Error: capacidad incorrecta del piso 2."
+  ]
+
+  if (count patches with [
+    piso = 3 and
+    member? tipo-puesto ["escritorio-p3" "cuarto-grupal"]
+  ]) != cap-piso-3 [
+    error "Error: capacidad incorrecta del piso 3."
+  ]
+
+  if (count patches with [
+    piso = 4 and tipo-puesto = "pc-virtual"
+  ]) != cap-piso-4 [
+    error "Error: capacidad incorrecta del piso 4."
+  ]
+
+  if (count patches with [
+    piso = 5 and tipo-puesto = "sillon-descanso"
+  ]) != cap-piso-5 [
+    error "Error: capacidad incorrecta del piso 5."
+  ]
+
+  let total-puestos count patches with [
+    member? tipo-puesto [
+      "mesa-libro"
+      "escritorio-estudio"
+      "escritorio-p3"
+      "cuarto-grupal"
+      "pc-virtual"
+      "sillon-descanso"
+      "banco-agora"
+      "silla-agora"
+      "espacio-agora"
+    ]
+  ]
+
+  if total-puestos != 480 [
+    error "La capacidad total del modelo no es de 480 puestos."
+  ]
+
+end
+
+
+; ============================================================
+; 6. PROCEDIMIENTO PRINCIPAL GO
+; ============================================================
+
+to go
+
+  ; Detener al alcanzar el horizonte temporal
+
+  if ticks >= (dias-simulacion * 1440) [
+    stop
+  ]
+
+  ; ----------------------------------------------------------
+  ; HORARIO OPERATIVO
+  ; ----------------------------------------------------------
+
+  ifelse horario-abierto? [
+
+    ; Actualizar tasa de llegadas
+
+    actualizar-tasa-llegada
+
+    ; Desde las 21:50 no se generan nuevos agentes
+
+    if minuto-del-dia < 1310 [
+      generar-llegadas
+    ]
+
+    ; Calcular ruido antes de procesar a los agentes
+
+    actualizar-ruido
+
+    ; Procesar comportamiento de todos los agentes
+
+    ask turtles [
+      procesar-agente
+    ]
+
+  ] [
+
+    ; A las 22:00 comienza el cierre
+
+    if minuto-del-dia = 1320 and not jornada-cerrada? [
+      cerrar-jornada
+    ]
+
+    ; Los agentes restantes continúan hacia la salida
+
+    ask turtles with [estado = "saliendo"] [
+      avanzar-salida
+    ]
+  ]
+
+  ; Actualizar temporizadores de mochilas
+
+  actualizar-mochilas
+
+  ; Actualizar ruido para las métricas del tick
+
+  actualizar-ruido
+
+  ; Avanzar calendario y reloj
+
+  actualizar-tiempo
+
+  ; Un tick equivale a un minuto
+
+  tick
+
+end
+
+
+; ============================================================
+; 7. ACTUALIZACION DEL CALENDARIO Y RELOJ
+; ============================================================
+
+to actualizar-tiempo
+
+  set minuto-del-dia minuto-del-dia + ticks-por-minuto
+
+  ; Cambio de día a medianoche
+
+  if minuto-del-dia >= 1440 [
+
+    set minuto-del-dia 0
+
+    set dia-simulado dia-simulado + 1
+
+    set dia-semana dia-semana + 1
+
+    if dia-semana > 7 [
+      set dia-semana 1
+    ]
+
+    set jornada-cerrada? false
+  ]
+
+  ; Actualizar hora textual
+
+  set hora-simulada formato-hora minuto-del-dia
+
+  ; Lunes a sábado, de 07:00 a 21:59
+
+  set horario-abierto? (
+    dia-semana <= 6 and
+    minuto-del-dia >= 420 and
+    minuto-del-dia < 1320
+  )
+
+end
+
+
+; ============================================================
+; 8. CONVERSION DE MINUTOS A HORA
+; ============================================================
+
+to-report formato-hora [minuto]
+
+  let horas floor (minuto / 60)
+  let minutos minuto mod 60
+
+  let texto-hh (
+    ifelse-value (horas < 10)
+    [word "0" horas]
+    [word "" horas]
+  )
+
+  let texto-mm (
+    ifelse-value (minutos < 10)
+    [word "0" minutos]
+    [word "" minutos]
+  )
+
+  report (word texto-hh ":" texto-mm)
+
+end
+
+
+; ============================================================
+; 9. TASA DE LLEGADAS SEGUN FRANJA HORARIA
+; ============================================================
+
+to actualizar-tasa-llegada
+
+  set tasa-llegada 0
+
+  ; Domingo: no hay operación ni llegadas
+
+  if dia-semana = 7 [
+    stop
+  ]
+
+  ; No recibir agentes fuera del horario de llegadas
+
+  if minuto-del-dia < 420 or minuto-del-dia >= 1310 [
+    stop
+  ]
+
+  ; 07:00 - 08:30
+
+  if minuto-del-dia >= 420 and minuto-del-dia < 510 [
+    set tasa-llegada 0.8 + random-float 0.7
+  ]
+
+  ; 08:30 - 12:30
+
+  if minuto-del-dia >= 510 and minuto-del-dia < 750 [
+    set tasa-llegada 1.5 + random-float 1.3
+  ]
+
+  ; 12:30 - 14:30
+
+  if minuto-del-dia >= 750 and minuto-del-dia < 870 [
+    set tasa-llegada 1.0 + random-float 0.8
+  ]
+
+  ; 14:30 - 18:30
+
+  if minuto-del-dia >= 870 and minuto-del-dia < 1110 [
+    set tasa-llegada 1.8 + random-float 1.4
+  ]
+
+  ; 18:30 - 21:50
+
+  if minuto-del-dia >= 1110 and minuto-del-dia < 1310 [
+    set tasa-llegada 0.4 + random-float 0.8
+  ]
+
+  ; Reducción de actividad los sábados
+
+  if dia-semana = 6 [
+    set tasa-llegada tasa-llegada *
+      (0.5 + random-float 0.15)
+  ]
+
+end
+
+
+; ============================================================
+; 10. GENERACION DE NUEVOS AGENTES
+; ============================================================
+
+to generar-llegadas
+
+  ; Llegadas siguiendo distribución Poisson
+
+  let cantidad random-poisson tasa-llegada
+
+  if cantidad <= 0 [
+    stop
+  ]
+
+  set total-llegadas total-llegadas + cantidad
+
+  ; Entrada del sistema: pasillo del piso 1
+
+  let entrada min-one-of patches with [
+    piso = 1 and tipo-puesto = "circulacion-p1"
+  ] [
+    distancexy 20 8
+  ]
+
+  ; Crear los agentes
+
+  create-turtles cantidad [
+
+    move-to entrada
+
+    set shape "person"
+    set size 0.8
+    set color red
+
+    ; Asignación de objetivo
+
+    set objetivo elegir-objetivo
+
+    set estado "buscando"
+    set piso-actual 1
+
+    set tiempo-objetivo
+      (duracion-para-objetivo objetivo)
+
+    set tiempo-permanencia 0
+
+    set cansancio 10 + random 31
+
+    set sensibilidad-ruido random-float 1
+
+    set tolerancia-busqueda 10 + random 11
+
+    set prob-dejar-mochila
+      (0.05 + random-float 0.15)
+
+    ; Grupo inicial: individual
+
+    set en-grupo? false
+    set id-grupo -1
+    set miembros-grupo 1
+
+    set tick-llegada ticks
+
+    set tiempo-busqueda 0
+    set desvios 0
+    set piso-forzado -1
+
+    set destino-patch nobody
+    set puesto-actual nobody
+    set patch-mochila nobody
+
+    set tiempo-ausente 0
+
+    set pausa-programada? false
+    set pausa-activa? false
+
+    ; Probabilidad individual de realizar
+    ; una pausa dejando temporalmente su mochila
+
+    if member? objetivo [1 2 3] [
+      if random-float 1 < prob-dejar-mochila [
+        set pausa-programada? true
+      ]
+    ]
+
+    set fue-atendido? false
+    set rechazo-contabilizado? false
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; FORMACION DE GRUPOS
+  ; ----------------------------------------------------------
+
+  ; Se agrupan agentes de la misma llegada
+  ; y que tienen el mismo objetivo.
+
+  let nuevos turtles with [
+    tick-llegada = ticks
+  ]
+
+  foreach [1 2 3 4 5 6] [ obj ->
+
+    let candidatos nuevos with [
+      objetivo = obj and not en-grupo?
+    ]
+
+    let ajuste-grupo 0
+
+    ; Mayor probabilidad de agrupación
+    ; en el piso 3 y el Ágora
+
+    if (obj = 3) or (obj = 6) [
+      set ajuste-grupo 0.15
+    ]
+
+    let prob-grupo min (list 1
+      (prob-en-grupo + ajuste-grupo))
+
+    if count candidatos >= 2 and
+       random-float 1 < prob-grupo [
+
+      let n-miembros min (list
+        (count candidatos)
+        (2 + random 5)
+      )
+
+      if n-miembros >= 2 [
+
+        set contador-grupos contador-grupos + 1
+
+        ask (n-of n-miembros candidatos) [
+
+          set en-grupo? true
+          set id-grupo contador-grupos
+          set miembros-grupo n-miembros
+
+        ]
+      ]
+    ]
+  ]
+
+end
+
+
+; ============================================================
+; 11. ASIGNACION DE OBJETIVOS
+; ============================================================
+
+to-report elegir-objetivo
+
+  let r random-float 1
+
+  if r < 0.15 [report 1]
+  if r < 0.40 [report 2]
+  if r < 0.58 [report 3]
+  if r < 0.68 [report 4]
+  if r < 0.75 [report 5]
+
+  report 6
+
+end
+
+
+; ============================================================
+; 12. DURACION DE LAS VISITAS
+; ============================================================
+
+to-report duracion-para-objetivo [obj]
+
+  ; Pisos 1, 2 y 3: estudio
+
+  if member? obj [1 2 3] [
+    report 45 + random 136
+  ]
+
+  ; Piso 4: computadoras
+
+  if obj = 4 [
+    report 25 + random 66
+  ]
+
+  ; Piso 5: descanso
+
+  if obj = 5 [
+    report 15 + random 46
+  ]
+
+  ; Ágora
+
+  report 20 + random 71
+
+end
+
+
+; ============================================================
+; 13. PROCESAMIENTO INDIVIDUAL DE LOS AGENTES
+; ============================================================
+
+to procesar-agente
+
+  ; Agentes que están abandonando el sistema
+
+  if estado = "saliendo" [
+    avanzar-salida
+    stop
+  ]
+
+  ; Agentes que buscan un puesto
+
+  if estado = "buscando" [
+
+    set tiempo-busqueda tiempo-busqueda + 1
+
+    buscar-destino
+
+    if estado = "buscando" and
+       tiempo-busqueda > tolerancia-busqueda [
+      aplicar-desvio
+    ]
+
+    stop
+  ]
+
+  ; Agentes que se están desplazando
+
+  if estado = "en_transito" [
+    avanzar-transito
+    stop
+  ]
+
+  ; Agentes en pausa temporal
+
+  if estado = "descansando" and pausa-activa? [
+
+    set tiempo-ausente tiempo-ausente - 1
+
+    if tiempo-ausente <= 0 [
+      regresar-de-pausa
+    ]
+
+    stop
+  ]
+
+  ; Agentes que ocupan un puesto
+
+  if (estado = "ocupado") or
+     (estado = "descansando" and not pausa-activa?) [
+
+    procesar-estancia
+    stop
+  ]
+
+end
+
+
+; ============================================================
+; 14. BUSQUEDA Y ASIGNACION DE PUESTOS
+; ============================================================
+
+to buscar-destino
+
+  ; Primero intentar asignar un recurso compartido
+  ; a los miembros del mismo grupo.
+
+  if en-grupo? and id-grupo >= 0 and piso-forzado = -1 [
+
+    if asignar-destino-grupo [
+      stop
+    ]
+  ]
+
+  ; Si no se pudo asignar el grupo,
+  ; buscar un puesto individual.
+
+  let disponibles puestos-compatibles
+
+  if any? disponibles [
+
+    let elegido min-one-of disponibles [
+      distance myself
+    ]
+
+    set destino-patch elegido
+
+    ask destino-patch [
+      set reservado? true
+    ]
+
+    set estado "en_transito"
+    set tiempo-busqueda 0
+  ]
+
+end
+
+
+; ============================================================
+; 15. PUESTOS COMPATIBLES CON EL OBJETIVO
+; ============================================================
+
+to-report puestos-compatibles
+
+  ; Destino alternativo impuesto por desvío
+
+  if piso-forzado >= 0 [
+
+    report patches with [
+      piso = [piso-forzado] of myself and
+      tipo-puesto != "circulacion" and
+      tipo-puesto != "circulacion-p1" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  if objetivo = 1 [
+    report patches with [
+      piso = 1 and
+      tipo-puesto = "mesa-libro" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  if objetivo = 2 [
+    report patches with [
+      piso = 2 and
+      tipo-puesto = "escritorio-estudio" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  if objetivo = 3 [
+
+    ; Los integrantes de un grupo que no encontraron
+    ; un cuarto completo pasan a escritorios individuales.
+
+    if en-grupo? [
+      report patches with [
+        piso = 3 and
+        tipo-puesto = "escritorio-p3" and
+        not ocupado? and
+        not reservado? and
+        not mochila-sin-uso?
+      ]
+    ]
+
+    report patches with [
+      piso = 3 and
+      member? tipo-puesto ["escritorio-p3" "cuarto-grupal"] and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  if objetivo = 4 [
+    report patches with [
+      piso = 4 and
+      tipo-puesto = "pc-virtual" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  if objetivo = 5 [
+    report patches with [
+      piso = 5 and
+      tipo-puesto = "sillon-descanso" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  if objetivo = 6 [
+    report patches with [
+      piso = 0 and
+      member? tipo-puesto
+        ["banco-agora" "silla-agora" "espacio-agora"] and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+  ]
+
+  report patches with [false]
+
+end
+
+
+; ============================================================
+; 16. ASIGNACION DE PUESTOS A GRUPOS
+; ============================================================
+
+to-report asignar-destino-grupo
+
+  let grupo-id id-grupo
+
+  let miembros turtles with [
+    id-grupo = grupo-id and
+    estado = "buscando" and
+    destino-patch = nobody
+  ]
+
+  let n count miembros
+
+  if n < 2 [
+    report false
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 16.1 GRUPO EN PISO 3
+  ; ----------------------------------------------------------
+
+  if objetivo = 3 [
+
+    ; Buscar primero un cuarto con capacidad suficiente.
+
+    let cuartos patches with [
+      piso = 3 and
+      tipo-puesto = "cuarto-grupal" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+
+    let sectores remove-duplicates
+      ([sector-id] of cuartos)
+
+    let sector-elegido -1
+
+    foreach sectores [ s ->
+
+      if sector-elegido = -1 [
+
+        let plazas-sector cuartos with [
+          sector-id = s
+        ]
+
+        if count plazas-sector >= n [
+          set sector-elegido s
+        ]
+      ]
+    ]
+
+    if sector-elegido != -1 [
+
+      let plazas cuartos with [
+        sector-id = sector-elegido
+      ]
+
+      if asignar-en-bloque miembros plazas [
+        report true
+      ]
+    ]
+
+    ; Si no hay cuarto completo, utilizar escritorios.
+
+    let escritorios patches with [
+      piso = 3 and
+      tipo-puesto = "escritorio-p3" and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+
+    if asignar-en-bloque miembros escritorios [
+      report true
+    ]
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 16.2 GRUPO EN AGORA
+  ; ----------------------------------------------------------
+
+  if objetivo = 6 [
+
+    let opciones-agora patches with [
+      piso = 0 and
+      member? tipo-puesto
+        ["banco-agora" "silla-agora" "espacio-agora"] and
+      not ocupado? and
+      not reservado? and
+      not mochila-sin-uso?
+    ]
+
+    let sectores-agora remove-duplicates
+      ([sector-id] of opciones-agora)
+
+    let sector-agora-elegido -1
+
+    foreach sectores-agora [ s ->
+
+      if sector-agora-elegido = -1 [
+
+        let plazas-sector opciones-agora with [
+          sector-id = s
+        ]
+
+        if count plazas-sector >= n [
+          set sector-agora-elegido s
+        ]
+      ]
+    ]
+
+    if sector-agora-elegido != -1 [
+
+      let plazas opciones-agora with [
+        sector-id = sector-agora-elegido
+      ]
+
+      if asignar-en-bloque miembros plazas [
+        report true
+      ]
+    ]
+  ]
+
+  report false
+
+end
+
+
+; ============================================================
+; 17. RESERVAR UN CONJUNTO DE PUESTOS
+; ============================================================
+
+to-report asignar-en-bloque [miembros disponibles]
+
+  let cantidad count miembros
+
+  ; Verificar que exista un grupo valido
+  if cantidad < 2 [
+    report false
+  ]
+
+  ; Verificar que existan suficientes puestos
+  if count disponibles < cantidad [
+    report false
+  ]
+
+  ; Crear listas ordenadas de agentes y puestos
+  let lista-agentes sort miembros
+
+  let lista-puestos sort
+    (n-of cantidad disponibles)
+
+  ; Asignar un puesto diferente a cada integrante
+  (foreach lista-agentes lista-puestos
+    [ [agente puesto] ->
+
+      ask agente [
+        set destino-patch puesto
+        set estado "en_transito"
+        set tiempo-busqueda 0
+      ]
+
+      ask puesto [
+        set reservado? true
+      ]
+    ])
+
+  ; Confirmar que la asignacion grupal fue exitosa
+  report true
+
+end
+
+
+; ============================================================
+; 18. DESPLAZAMIENTO HACIA EL DESTINO
+; ============================================================
+
+to avanzar-transito
+
+  if destino-patch = nobody [
+    set estado "buscando"
+    stop
+  ]
+
+  ifelse distance destino-patch <= 1 [
+
+    ; Llegada al destino
+
+    move-to destino-patch
+
+    ; Si el desplazamiento era una pausa,
+    ; no se ocupa otro puesto.
+
+    ifelse pausa-activa? [
+
+      set destino-patch nobody
+      set estado "descansando"
+
+    ] [
+
+      let piso-origen piso-actual
+      let piso-destino [piso] of destino-patch
+
+      ask destino-patch [
+        set reservado? false
+        set ocupado? true
+      ]
+
+      set puesto-actual destino-patch
+      set destino-patch nobody
+
+      set piso-actual piso-destino
+      set piso-forzado -1
+
+      set fue-atendido? true
+
+      set tiempo-permanencia 0
+      set tiempo-busqueda 0
+
+      ; Contabilizar transiciones entre biblioteca y Ágora
+
+      if piso-origen > 0 and piso-destino = 0 [
+        set flujo-a-agora flujo-a-agora + 1
+      ]
+
+      if piso-origen = 0 and piso-destino > 0 [
+        set flujo-a-biblioteca flujo-a-biblioteca + 1
+      ]
+
+      ; Estado según el ambiente alcanzado
+
+      ifelse piso-destino = 5 [
+        set estado "descansando"
+      ] [
+        set estado "ocupado"
+      ]
+    ]
+
+  ] [
+
+    ; Movimiento de un patch por tick
+
+    face destino-patch
+    forward 1
+  ]
+
+end
+
+
+; ============================================================
+; 19. PROCESAMIENTO DE PERMANENCIA Y CANSANCIO
+; ============================================================
+
+to procesar-estancia
+
+  set tiempo-permanencia tiempo-permanencia + 1
+
+  ; Incremento del cansancio durante actividades
+
+  ifelse piso-actual = 5 [
+
+    set cansancio max (list 0 (cansancio - 1))
+
+  ] [
+
+    set cansancio min (list 100 (cansancio + 0.25))
+  ]
+
+  ; Finalización del tiempo de visita
+
+  if tiempo-permanencia >= tiempo-objetivo [
+    iniciar-salida
+    stop
+  ]
+
+  ; Si el agente se encuentra estudiando,
+  ; puede realizar una pausa dejando su mochila.
+
+  if pausa-programada? and
+     member? piso-actual [1 2 3] and
+     tiempo-permanencia >= max
+       (list 30 (floor (tiempo-objetivo / 2))) [
+
+    iniciar-pausa
+    stop
+  ]
+
+  ; Cansancio elevado:
+  ; el agente abandona su puesto y busca descanso.
+
+  if cansancio >= 85 and piso-actual != 5 [
+
+    if puesto-actual != nobody [
+      ask puesto-actual [
+        set ocupado? false
+      ]
+    ]
+
+    set puesto-actual nobody
+
+    set objetivo 5
+    set tiempo-objetivo 15 + random 46
+    set tiempo-permanencia 0
+
+    set piso-forzado 5
+    set tiempo-busqueda 0
+    set estado "buscando"
+
+    stop
+  ]
+
+  ; Comprobar si el ruido obliga a reubicarse
+
+  revisar-ruido
+
+end
+
+
+; ============================================================
+; 20. PAUSAS TEMPORALES Y MOCHILAS
+; ============================================================
+
+to iniciar-pausa
+
+  if puesto-actual = nobody [
+    stop
+  ]
+
+  let lugar puesto-actual
+  let piso-pausa piso-actual
+
+  ; El agente abandona físicamente el asiento,
+  ; pero deja una mochila que lo reserva temporalmente.
+
+  ask lugar [
+    set ocupado? false
+    set mochila-sin-uso? true
+    set tiempo-mochila 0
+  ]
+
+  set patch-mochila lugar
+  set puesto-actual nobody
+
+  set pausa-activa? true
+  set pausa-programada? false
+
+  ; Duración de la pausa: 5 a 12 minutos
+
+  set tiempo-ausente 5 + random 8
+
+  ; Buscar un pasillo del mismo piso
+
+  let corredores patches with [
+    piso = piso-pausa and
+    member? tipo-puesto ["circulacion" "circulacion-p1"]
+  ]
+
+  if any? corredores [
+
+    set destino-patch min-one-of corredores [
+      distance myself
+    ]
+
+    set estado "en_transito"
+
+  ]
+
+end
+
+
+; ============================================================
+; 21. REGRESO DE UNA PAUSA
+; ============================================================
+
+to regresar-de-pausa
+
+  let retorno-valido false
+
+  ; Comprobar que la mochila sigue reservando el puesto
+
+  if patch-mochila != nobody [
+
+    if [mochila-sin-uso?] of patch-mochila and
+       not [ocupado?] of patch-mochila and
+       not [reservado?] of patch-mochila [
+
+      set retorno-valido true
+    ]
+  ]
+
+  ifelse retorno-valido [
+
+    ; Recuperar el puesto original
+
+    ask patch-mochila [
+      set mochila-sin-uso? false
+      set tiempo-mochila 0
+      set ocupado? true
+    ]
+
+    move-to patch-mochila
+
+    set puesto-actual patch-mochila
+    set patch-mochila nobody
+
+    set pausa-activa? false
+    set estado "ocupado"
+    set tiempo-busqueda 0
+
+  ] [
+
+    ; La mochila expiró o el puesto ya no está disponible.
+    ; El agente deberá buscar otro espacio.
+
+    set patch-mochila nobody
+
+    set pausa-activa? false
+    set estado "buscando"
+
+    set tiempo-busqueda 0
+    set piso-forzado -1
+
+  ]
+
+end
+
+
+; ============================================================
+; 22. ACTUALIZACION DE TEMPORIZADORES DE MOCHILAS
+; ============================================================
+
+to actualizar-mochilas
+
+  ask patches with [mochila-sin-uso?] [
+
+    set tiempo-mochila tiempo-mochila + 1
+
+    ; Liberación automática al superar el límite
+
+    if tiempo-mochila >= tiempo-max-mochila [
+
+      set mochila-sin-uso? false
+      set tiempo-mochila 0
+    ]
+  ]
+
+end
+
+
+; ============================================================
+; 23. CALCULO DEL RUIDO
+; ============================================================
+
+to actualizar-ruido
+
+  ; ----------------------------------------------------------
+  ; 23.1 RUIDO DEL AGORA
+  ; ----------------------------------------------------------
+
+  let ocupacion-agora (
+    count patches with [
+      piso = 0 and (ocupado? or mochila-sin-uso?)
+    ] / cap-agora
+  )
+
+  let total-agora count turtles with [
+    piso-actual = 0 and estado != "saliendo"
+  ]
+
+  let grupos-agora count turtles with [
+    piso-actual = 0 and
+    en-grupo? and
+    estado != "saliendo"
+  ]
+
+  let fraccion-grupos-agora 0
+
+  if total-agora > 0 [
+    set fraccion-grupos-agora grupos-agora / total-agora
+  ]
+
+  let ruido-agora limitar
+    (ruido-agora-base +
+      25 * ocupacion-agora +
+      15 * fraccion-grupos-agora)
+    0 100
+
+  ask patches with [piso = 0] [
+    set ruido-patch ruido-agora
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; 23.2 RUIDO DE LOS CINCO PISOS DE BIBLIOTECA
+  ; ----------------------------------------------------------
+
+  foreach [1 2 3 4 5] [ nivel ->
+
+    let capacidad capacidad-piso nivel
+
+    let ocupacion-relativa (
+      count patches with [
+        piso = nivel and
+        (ocupado? or mochila-sin-uso?)
+      ] / capacidad
+    )
+
+    let usuarios count turtles with [
+      piso-actual = nivel and
+      estado != "saliendo"
+    ]
+
+    let grupos count turtles with [
+      piso-actual = nivel and
+      en-grupo? and
+      estado != "saliendo"
+    ]
+
+    let fraccion-grupos 0
+
+    if usuarios > 0 [
+      set fraccion-grupos grupos / usuarios
+    ]
+
+    let peso-grupo 1
+
+    ; Mayor efecto de agrupación en el piso 3
+
+    if nivel = 3 [
+      set peso-grupo 1.5
+    ]
+
+    let base ruido-base-piso nivel
+    let atenuacion atenuacion-piso nivel
+
+    let ruido-nivel limitar
+      (base +
+        20 * ocupacion-relativa +
+        12 * fraccion-grupos * peso-grupo +
+        acople-ruido-agora-biblio *
+        ruido-agora * atenuacion)
+      0 100
+
+    ask patches with [piso = nivel] [
+      set ruido-patch ruido-nivel
+    ]
+  ]
+
+end
+
+
+; ============================================================
+; 24. VALORES BASE Y ATENUACION DEL RUIDO
+; ============================================================
+
+to-report ruido-base-piso [nivel]
+
+  if nivel = 1 [report 22]
+  if nivel = 2 [report 15]
+  if nivel = 3 [report 32]
+  if nivel = 4 [report 28]
+  if nivel = 5 [report 20]
+
+  report 0
+
+end
+
+
+to-report atenuacion-piso [nivel]
+
+  if nivel = 1 [report 1.0]
+  if nivel = 2 [report 0.7]
+  if nivel = 3 [report 0.5]
+  if nivel = 4 [report 0.3]
+  if nivel = 5 [report 0.15]
+
+  report 0
+
+end
+
+
+; ============================================================
+; 25. FUNCION DE LIMITACION DEL RUIDO
+; ============================================================
+
+to-report limitar [valor minimo maximo]
+
+  report max (list minimo (min (list maximo valor)))
+
+end
+
+
+; ============================================================
+; 26. REUBICACION POR EXCESO DE RUIDO
+; ============================================================
+
+to revisar-ruido
+
+  let ruido-actual [ruido-patch] of patch-here
+
+  ; Umbral individual:
+  ; sensibilidad alta = menor tolerancia al ruido.
+
+  let umbral 100 * (1 - sensibilidad-ruido)
+
+  if ruido-actual > umbral [
+
+    ; Liberar el puesto físico actual
+
+    if puesto-actual != nobody [
+
+      ask puesto-actual [
+        set ocupado? false
+      ]
+
+      set puesto-actual nobody
+    ]
+
+    set tiempo-busqueda 0
+    set estado "buscando"
+
+    aplicar-desvio
+  ]
+
+end
+
+
+; ============================================================
+; 27. REGLAS DE DESVIO
+; ============================================================
+
+to aplicar-desvio
+
+  ; Máximo de dos desvíos antes de abandonar
+
+  if desvios >= 2 [
+
+    if not fue-atendido? [
+      registrar-rechazo
+    ]
+
+    iniciar-salida
+    stop
+  ]
+
+  set desvios desvios + 1
+  set destino-patch nobody
+  set tiempo-busqueda 0
+
+  ; ----------------------------------------------------------
+  ; REGLA 1: SALIR DEL SISTEMA
+  ; ----------------------------------------------------------
+
+  if regla-desvio = "salir" [
+
+    if not fue-atendido? [
+      registrar-rechazo
+    ]
+
+    iniciar-salida
+    stop
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; REGLA 2: IR AL AGORA
+  ; ----------------------------------------------------------
+
+  if regla-desvio = "ir-a-agora" [
+
+    ifelse piso-actual = 0 [
+
+      ; Si ya está en el Ágora y no encuentra espacio,
+      ; prueba una zona tranquila de la biblioteca.
+
+      set piso-forzado 2
+
+    ] [
+
+      set piso-forzado 0
+    ]
+
+    set estado "buscando"
+    stop
+  ]
+
+
+  ; ----------------------------------------------------------
+  ; REGLA 3: OTRO PISO DE BIBLIOTECA
+  ; ----------------------------------------------------------
+
+  if regla-desvio = "otro-piso-biblio" [
+
+    ifelse piso-actual = 0 [
+
+      ; Si el agente está en el Ágora y necesita
+      ; un ambiente más tranquilo.
+
+      ifelse objetivo = 5 [
+        set piso-forzado 5
+      ] [
+        set piso-forzado one-of [2 1 3]
+      ]
+
+    ] [
+
+      ; Pisos alternativos compatibles con el objetivo
+
+      let alternativas []
+
+      if objetivo = 1 [
+        set alternativas [2 3]
+      ]
+
+      if objetivo = 2 [
+        set alternativas [1 3]
+      ]
+
+      if objetivo = 3 [
+        set alternativas [1 2]
+      ]
+
+      if objetivo = 4 [
+        set alternativas [1 2]
+      ]
+
+      if objetivo = 5 [
+        set alternativas [0]
+      ]
+
+      if objetivo = 6 [
+        set alternativas [1 2]
+      ]
+
+      ; Evitar elegir nuevamente el mismo piso
+
+      set alternativas remove piso-actual alternativas
+
+      ifelse empty? alternativas [
+
+        set piso-forzado 0
+
+      ] [
+
+        set piso-forzado one-of alternativas
+      ]
+    ]
+  ]
+
+  set estado "buscando"
+
+end
+
+
+; ============================================================
+; 28. REGISTRO DE RECHAZOS
+; ============================================================
+
+to registrar-rechazo
+
+  if not rechazo-contabilizado? [
+
+    set rechazos-acumulados rechazos-acumulados + 1
+
+    set rechazo-contabilizado? true
+  ]
+
+end
+
+
+; ============================================================
+; 29. LIBERACION DE RECURSOS
+; ============================================================
+
+to liberar-recursos
+
+  ; Liberar puesto físico
+
+  if puesto-actual != nobody [
+
+    ask puesto-actual [
+      set ocupado? false
+    ]
+
+    set puesto-actual nobody
+  ]
+
+  ; Liberar una reserva de destino
+
+  if destino-patch != nobody [
+
+    ask destino-patch [
+      set reservado? false
+    ]
+
+    set destino-patch nobody
+  ]
+
+  ; Liberar una mochila pendiente
+
+  if patch-mochila != nobody [
+
+    ask patch-mochila [
+      set mochila-sin-uso? false
+      set tiempo-mochila 0
+    ]
+
+    set patch-mochila nobody
+  ]
+
+  set pausa-activa? false
+
+end
+
+
+; ============================================================
+; 30. SALIDA VOLUNTARIA DEL SISTEMA
+; ============================================================
+
+to iniciar-salida
+
+  liberar-recursos
+
+  set estado "saliendo"
+
+  ; Punto de salida común en el pasillo del piso 1
+
+  set destino-patch min-one-of patches with [
+    piso = 1 and tipo-puesto = "circulacion-p1"
+  ] [
+    distancexy 20 8
+  ]
+
+end
+
+
+; ============================================================
+; 31. DESPLAZAMIENTO HACIA LA SALIDA
+; ============================================================
+
+to avanzar-salida
+
+  if destino-patch = nobody [
+    die
+    stop
+  ]
+
+  ifelse distance destino-patch <= 1 [
+
+    move-to destino-patch
+
+    die
+
+  ] [
+
+    face destino-patch
+    forward 1
+  ]
+
+end
+
+
+; ============================================================
+; 32. CIERRE DIARIO A LAS 22:00
+; ============================================================
+
+to cerrar-jornada
+
+  ; Registrar cuántos agentes siguen en el sistema
+
+  set usuarios-en-cierre count turtles with [
+    estado != "saliendo"
+  ]
+
+  set total-usuarios-cierre
+    total-usuarios-cierre + usuarios-en-cierre
+
+  set jornada-cerrada? true
+
+  ; Evacuación de todos los agentes restantes
+
+  ask turtles [
+    iniciar-salida
+  ]
+
+end
+
+
+; ============================================================
+; 33. REPORTER DE CAPACIDAD POR PISO
+; ============================================================
+
+to-report capacidad-piso [nivel]
+
+  if nivel = 0 [report cap-agora]
+  if nivel = 1 [report cap-piso-1]
+  if nivel = 2 [report cap-piso-2]
+  if nivel = 3 [report cap-piso-3]
+  if nivel = 4 [report cap-piso-4]
+  if nivel = 5 [report cap-piso-5]
+
+  report 0
+
+end
+
+
+; ============================================================
+; 34. REPORTERS DE OCUPACION POR PISO
+; ============================================================
+
+; La ocupación de estos reporters representa
+; puestos físicamente ocupados por agentes.
+; Las mochilas se contabilizan por separado.
+
+to-report ocupacion-nivel [nivel]
+
+  report count patches with [
+    piso = nivel and ocupado?
+  ]
+
+end
+
+
+to-report ocupacion-piso-0
+  report ocupacion-nivel 0
+end
+
+to-report ocupacion-piso-1
+  report ocupacion-nivel 1
+end
+
+to-report ocupacion-piso-2
+  report ocupacion-nivel 2
+end
+
+to-report ocupacion-piso-3
+  report ocupacion-nivel 3
+end
+
+to-report ocupacion-piso-4
+  report ocupacion-nivel 4
+end
+
+to-report ocupacion-piso-5
+  report ocupacion-nivel 5
+end
+
+
+; ============================================================
+; 35. OCUPACION TOTAL DE BIBLIOTECA Y SISTEMA
+; ============================================================
+
+to-report ocupacion-biblio-total
+
+  report (
+    ocupacion-piso-1 +
+    ocupacion-piso-2 +
+    ocupacion-piso-3 +
+    ocupacion-piso-4 +
+    ocupacion-piso-5
+  )
+
+end
+
+
+to-report puestos-fisicamente-ocupados
+
+  report count patches with [ocupado?]
+
+end
+
+
+to-report puestos-por-mochila
+
+  report count patches with [mochila-sin-uso?]
+
+end
+
+
+to-report puestos-reservados
+
+  report count patches with [reservado?]
+
+end
+
+
+to-report puestos-usados-total
+
+  report puestos-fisicamente-ocupados +
+         puestos-por-mochila
+
+end
+
+
+; ============================================================
+; 36. PORCENTAJES DE OCUPACION
+; ============================================================
+
+to-report porcentaje-ocupacion-piso [nivel]
+
+  report 100 * (
+    ocupacion-nivel nivel / capacidad-piso nivel
+  )
+
+end
+
+
+; ============================================================
+; 37. TASA DE RECHAZO
+; ============================================================
+
+to-report tasa-rechazo
+
+  if total-llegadas = 0 [
+    report 0
+  ]
+
+  report 100 * (
+    rechazos-acumulados / total-llegadas
+  )
+
+end
+
+
+; ============================================================
+; 38. REPORTERS DE RUIDO
+; ============================================================
+
+to-report ruido-promedio-por-piso [nivel]
+
+  report mean [
+    ruido-patch
+  ] of patches with [piso = nivel]
+
+end
+
+
+to-report ruido-promedio-agora
+
+  report ruido-promedio-por-piso 0
+
+end
+
+
+to-report ruido-promedio-piso-1
+  report ruido-promedio-por-piso 1
+end
+
+to-report ruido-promedio-piso-2
+  report ruido-promedio-por-piso 2
+end
+
+to-report ruido-promedio-piso-3
+  report ruido-promedio-por-piso 3
+end
+
+to-report ruido-promedio-piso-4
+  report ruido-promedio-por-piso 4
+end
+
+to-report ruido-promedio-piso-5
+  report ruido-promedio-por-piso 5
+end
+]]></code>
+  <widgets>
+    <view x="15" wrappingAllowedX="false" y="15" frameRate="30.0" minPycor="0" height="204" showTickCounter="true" patchSize="10.0" fontSize="10" wrappingAllowedY="false" width="404" tickCounterLabel="ticks" maxPycor="19" updateMode="0" maxPxcor="39" minPxcor="0"></view>
+    <button x="825" y="20" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="SETUP">setup</button>
+    <chooser x="825" y="75" height="60" variable="regla-desvio" current="0" width="250" display="regla-desvio">
+      <choice type="string" value="otro-piso-biblio"></choice>
+      <choice type="string" value="ir-a-agora"></choice>
+      <choice type="string" value="salir"></choice>
+    </chooser>
+    <button x="885" y="20" height="40" disableUntilTicks="false" forever="true" kind="Observer" width="55" display="GO">go</button>
+    <monitor x="825" precision="2" y="140" height="60" fontSize="11" width="250" display="Hora simulada">hora-simulada</monitor>
+    <monitor x="825" precision="17" y="205" height="60" fontSize="11" width="250" display="Día simulado">dia-simulado</monitor>
+    <monitor x="825" precision="17" y="270" height="60" fontSize="11" width="250" display="Día semana">dia-semana</monitor>
+    <monitor x="825" precision="17" y="335" height="60" fontSize="11" width="250" display="Universidad abierta">horario-abierto?</monitor>
+    <monitor x="825" precision="17" y="400" height="60" fontSize="11" width="250" display="Llegadas/minuto">precision tasa-llegada 2</monitor>
+    <monitor x="825" precision="17" y="465" height="60" fontSize="11" width="250" display="Agentes presentes">count turtles</monitor>
+    <monitor x="1100" precision="17" y="70" height="60" fontSize="11" width="175" display="Ocupación Ágora">ocupacion-piso-0</monitor>
+    <monitor x="1100" precision="17" y="130" height="60" fontSize="11" width="175" display="Ocupación piso 1">ocupacion-piso-1</monitor>
+    <monitor x="1100" precision="17" y="190" height="60" fontSize="11" width="175" display="Ocupación piso 2">ocupacion-piso-2</monitor>
+    <monitor x="1100" precision="17" y="250" height="60" fontSize="11" width="175" display="Ocupación piso 3">ocupacion-piso-3</monitor>
+    <monitor x="1100" precision="17" y="310" height="60" fontSize="11" width="175" display="Ocupación piso 4">ocupacion-piso-4</monitor>
+    <monitor x="1100" precision="17" y="370" height="60" fontSize="11" width="175" display="Ocupación piso 5">ocupacion-piso-5</monitor>
+    <monitor x="1100" precision="17" y="595" height="60" fontSize="11" width="160" display="Usuarios en cierre">usuarios-en-cierre</monitor>
+    <monitor x="1100" precision="17" y="535" height="60" fontSize="11" width="160" display="Total biblioteca">ocupacion-biblio-total</monitor>
+    <monitor x="865" precision="17" y="560" height="60" fontSize="11" width="160" display="Ruido Ágora">precision ruido-promedio-agora 2</monitor>
+    <monitor x="1300" precision="17" y="70" height="60" fontSize="11" width="175" display="Flujo hacia Ágora">flujo-a-agora</monitor>
+    <monitor x="1485" precision="17" y="70" height="60" fontSize="11" width="175" display="Flujo hacia biblioteca">flujo-a-biblioteca</monitor>
+    <monitor x="1665" precision="17" y="70" height="60" fontSize="11" width="160" display="Tasa de rechazo (%)">precision tasa-rechazo 2</monitor>
+    <monitor x="1100" precision="17" y="455" height="60" fontSize="11" width="140" display="Ocupación física">puestos-fisicamente-ocupados</monitor>
+    <monitor x="1485" precision="17" y="140" height="60" fontSize="11" width="180" display="Puestos reservados">puestos-reservados</monitor>
+    <monitor x="1300" precision="17" y="140" height="60" fontSize="11" width="175" display="Puestos por mochilas">puestos-por-mochila</monitor>
+    <plot x="1305" autoPlotX="true" yMax="100.0" autoPlotY="true" yAxis="ruido" y="480" xMin="0.0" height="215" legend="true" xMax="10.0" yMin="0.0" width="565" xAxis="Tiempo" display="Ruido promedio por zona">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="Agora" color="-12186836" legend="true">
+        <setup></setup>
+        <update>plot ruido-promedio-agora</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 1" color="-7713188" legend="true">
+        <setup></setup>
+        <update>plot ruido-promedio-piso-1</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 2" color="-11783835" legend="true">
+        <setup></setup>
+        <update>plot ruido-promedio-piso-2</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 3" color="-7500403" legend="true">
+        <setup></setup>
+        <update>plot ruido-promedio-piso-3</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 4" color="-2674135" legend="true">
+        <setup></setup>
+        <update>plot ruido-promedio-piso-4</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 5" color="-955883" legend="true">
+        <setup></setup>
+        <update>plot ruido-promedio-piso-5</update>
+      </pen>
+    </plot>
+    <slider x="15" step="5" y="415" max="25" width="350" display="tiempo-max-mochila" height="50" min="10" direction="Horizontal" default="15.0" variable="tiempo-max-mochila"></slider>
+    <slider x="15" step="10" y="470" max="70" width="350" display="ruido-agora-base" height="50" min="30" direction="Horizontal" default="40.0" variable="ruido-agora-base"></slider>
+    <slider x="15" step="0.05" y="525" max="0.5" width="350" display="acople-ruido-agora-biblio" height="50" min="0" direction="Horizontal" default="0.25" variable="acople-ruido-agora-biblio"></slider>
+    <slider x="15" step="0.05" y="580" max="0.4" width="350" display="prob-en-grupo" height="50" min="0.1" direction="Horizontal" default="0.2" variable="prob-en-grupo"></slider>
+    <slider x="15" step="1" y="635" max="30" width="350" display="dias-simulacion" height="50" min="7" direction="Horizontal" default="14.0" variable="dias-simulacion"></slider>
+    <plot x="1300" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="puestos físicamente ocupados" y="220" xMin="0.0" height="235" legend="true" xMax="10.0" yMin="0.0" width="565" xAxis="tiempo (ticks)" display="Ocupacion por ambiente">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="Agora" color="-15973838" legend="true">
+        <setup></setup>
+        <update>plot ocupacion-piso-0</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 1" color="-8053223" legend="true">
+        <setup></setup>
+        <update>plot ocupacion-piso-1</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 2" color="-4079321" legend="true">
+        <setup></setup>
+        <update>plot ocupacion-piso-2</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 3" color="-6995700" legend="true">
+        <setup></setup>
+        <update>plot ocupacion-piso-3</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 4" color="-12345184" legend="true">
+        <setup></setup>
+        <update>plot ocupacion-piso-4</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Piso 5" color="-5825686" legend="true">
+        <setup></setup>
+        <update>plot ocupacion-piso-5</update>
+      </pen>
+    </plot>
+    <plot x="380" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="cantidad acumulada de movimientos" y="415" xMin="0.0" height="290" legend="true" xMax="10.0" yMin="0.0" width="435" xAxis="tiempo" display="Flujos entre ambientes">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="Hacia Ágora" color="-13345367" legend="true">
+        <setup></setup>
+        <update>plot flujo-a-agora</update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Hacia biblioteca" color="-8630108" legend="true">
+        <setup></setup>
+        <update> plot flujo-a-biblioteca</update>
+      </pen>
+    </plot>
+  </widgets>
+  <info>## WHAT IS IT?
+
+(a general understanding of what the model is trying to show or explain)
+
+## HOW IT WORKS
+
+(what rules the agents use to create the overall behavior of the model)
+
+## HOW TO USE IT
+
+(how to use the model, including a description of each of the items in the Interface tab)
+
+## THINGS TO NOTICE
+
+(suggested things for the user to notice while running the model)
+
+## THINGS TO TRY
+
+(suggested things for the user to try to do (move sliders, switches, etc.) with the model)
+
+## EXTENDING THE MODEL
+
+(suggested things to add or change in the Code tab to make the model more complicated, detailed, accurate, etc.)
+
+## NETLOGO FEATURES
+
+(interesting or unusual features of NetLogo that the model uses, particularly in the Code tab; or where workarounds were needed for missing features)
+
+## RELATED MODELS
+
+(models in the NetLogo Models Library and elsewhere which are of related interest)
+
+## CREDITS AND REFERENCES
+
+(a reference to the model's URL on the web if it has one, as well as any other necessary credits, citations, and links)
+</info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="airplane" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="135" y="15"></point>
+        <point x="120" y="60"></point>
+        <point x="120" y="105"></point>
+        <point x="15" y="165"></point>
+        <point x="15" y="195"></point>
+        <point x="120" y="180"></point>
+        <point x="135" y="240"></point>
+        <point x="105" y="270"></point>
+        <point x="120" y="285"></point>
+        <point x="150" y="270"></point>
+        <point x="180" y="285"></point>
+        <point x="210" y="270"></point>
+        <point x="165" y="240"></point>
+        <point x="180" y="180"></point>
+        <point x="285" y="195"></point>
+        <point x="285" y="165"></point>
+        <point x="180" y="105"></point>
+        <point x="180" y="60"></point>
+        <point x="165" y="15"></point>
+      </polygon>
+    </shape>
+    <shape name="arrow" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="0" y="150"></point>
+        <point x="105" y="150"></point>
+        <point x="105" y="293"></point>
+        <point x="195" y="293"></point>
+        <point x="195" y="150"></point>
+        <point x="300" y="150"></point>
+      </polygon>
+    </shape>
+    <shape name="box" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="285"></point>
+        <point x="285" y="225"></point>
+        <point x="285" y="75"></point>
+        <point x="150" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="135"></point>
+        <point x="15" y="75"></point>
+        <point x="150" y="15"></point>
+        <point x="285" y="75"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="15" y="75"></point>
+        <point x="15" y="225"></point>
+        <point x="150" y="285"></point>
+        <point x="150" y="135"></point>
+      </polygon>
+      <line endX="150" startY="285" marked="false" color="255" endY="135" startX="150"></line>
+      <line endX="15" startY="135" marked="false" color="255" endY="75" startX="150"></line>
+      <line endX="285" startY="135" marked="false" color="255" endY="75" startX="150"></line>
+    </shape>
+    <shape name="bug" rotatable="true" editableColorIndex="0">
+      <circle x="96" y="182" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="110" y="127" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <circle x="110" y="75" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <line endX="80" startY="100" marked="true" color="-1920102913" endY="30" startX="150"></line>
+      <line endX="220" startY="100" marked="true" color="-1920102913" endY="30" startX="150"></line>
+    </shape>
+    <shape name="butterfly" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="165"></point>
+        <point x="209" y="199"></point>
+        <point x="225" y="225"></point>
+        <point x="225" y="255"></point>
+        <point x="195" y="270"></point>
+        <point x="165" y="255"></point>
+        <point x="150" y="240"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="165"></point>
+        <point x="89" y="198"></point>
+        <point x="75" y="225"></point>
+        <point x="75" y="255"></point>
+        <point x="105" y="270"></point>
+        <point x="135" y="255"></point>
+        <point x="150" y="240"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="139" y="148"></point>
+        <point x="100" y="105"></point>
+        <point x="55" y="90"></point>
+        <point x="25" y="90"></point>
+        <point x="10" y="105"></point>
+        <point x="10" y="135"></point>
+        <point x="25" y="180"></point>
+        <point x="40" y="195"></point>
+        <point x="85" y="194"></point>
+        <point x="139" y="163"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="162" y="150"></point>
+        <point x="200" y="105"></point>
+        <point x="245" y="90"></point>
+        <point x="275" y="90"></point>
+        <point x="290" y="105"></point>
+        <point x="290" y="135"></point>
+        <point x="275" y="180"></point>
+        <point x="260" y="195"></point>
+        <point x="215" y="195"></point>
+        <point x="162" y="165"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="255"></point>
+        <point x="135" y="225"></point>
+        <point x="120" y="150"></point>
+        <point x="135" y="120"></point>
+        <point x="150" y="105"></point>
+        <point x="165" y="120"></point>
+        <point x="180" y="150"></point>
+        <point x="165" y="225"></point>
+      </polygon>
+      <circle x="135" y="90" marked="false" color="255" diameter="30" filled="true"></circle>
+      <line endX="195" startY="105" marked="false" color="255" endY="60" startX="150"></line>
+      <line endX="105" startY="105" marked="false" color="255" endY="60" startX="150"></line>
+    </shape>
+    <shape name="car" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="300" y="180"></point>
+        <point x="279" y="164"></point>
+        <point x="261" y="144"></point>
+        <point x="240" y="135"></point>
+        <point x="226" y="132"></point>
+        <point x="213" y="106"></point>
+        <point x="203" y="84"></point>
+        <point x="185" y="63"></point>
+        <point x="159" y="50"></point>
+        <point x="135" y="50"></point>
+        <point x="75" y="60"></point>
+        <point x="0" y="150"></point>
+        <point x="0" y="165"></point>
+        <point x="0" y="225"></point>
+        <point x="300" y="225"></point>
+        <point x="300" y="180"></point>
+      </polygon>
+      <circle x="180" y="180" marked="false" color="255" diameter="90" filled="true"></circle>
+      <circle x="30" y="180" marked="false" color="255" diameter="90" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="162" y="80"></point>
+        <point x="132" y="78"></point>
+        <point x="134" y="135"></point>
+        <point x="209" y="135"></point>
+        <point x="194" y="105"></point>
+        <point x="189" y="96"></point>
+        <point x="180" y="89"></point>
+      </polygon>
+      <circle x="47" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
+      <circle x="195" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
+    </shape>
+    <shape name="circle" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="circle 2" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+    </shape>
+    <shape name="cow" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="200" y="193"></point>
+        <point x="197" y="249"></point>
+        <point x="179" y="249"></point>
+        <point x="177" y="196"></point>
+        <point x="166" y="187"></point>
+        <point x="140" y="189"></point>
+        <point x="93" y="191"></point>
+        <point x="78" y="179"></point>
+        <point x="72" y="211"></point>
+        <point x="49" y="209"></point>
+        <point x="48" y="181"></point>
+        <point x="37" y="149"></point>
+        <point x="25" y="120"></point>
+        <point x="25" y="89"></point>
+        <point x="45" y="72"></point>
+        <point x="103" y="84"></point>
+        <point x="179" y="75"></point>
+        <point x="198" y="76"></point>
+        <point x="252" y="64"></point>
+        <point x="272" y="81"></point>
+        <point x="293" y="103"></point>
+        <point x="285" y="121"></point>
+        <point x="255" y="121"></point>
+        <point x="242" y="118"></point>
+        <point x="224" y="167"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="73" y="210"></point>
+        <point x="86" y="251"></point>
+        <point x="62" y="249"></point>
+        <point x="48" y="208"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="25" y="114"></point>
+        <point x="16" y="195"></point>
+        <point x="9" y="204"></point>
+        <point x="23" y="213"></point>
+        <point x="25" y="200"></point>
+        <point x="39" y="123"></point>
+      </polygon>
+    </shape>
+    <shape name="cylinder" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="dot" rotatable="false" editableColorIndex="0">
+      <circle x="90" y="90" marked="true" color="-1920102913" diameter="120" filled="true"></circle>
+    </shape>
+    <shape name="face happy" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="8" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="255"></point>
+        <point x="90" y="239"></point>
+        <point x="62" y="213"></point>
+        <point x="47" y="191"></point>
+        <point x="67" y="179"></point>
+        <point x="90" y="203"></point>
+        <point x="109" y="218"></point>
+        <point x="150" y="225"></point>
+        <point x="192" y="218"></point>
+        <point x="210" y="203"></point>
+        <point x="227" y="181"></point>
+        <point x="251" y="194"></point>
+        <point x="236" y="217"></point>
+        <point x="212" y="240"></point>
+      </polygon>
+    </shape>
+    <shape name="face neutral" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="7" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <rectangle endX="240" startY="195" marked="false" color="255" endY="225" startX="60" filled="true"></rectangle>
+    </shape>
+    <shape name="face sad" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="8" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="168"></point>
+        <point x="90" y="184"></point>
+        <point x="62" y="210"></point>
+        <point x="47" y="232"></point>
+        <point x="67" y="244"></point>
+        <point x="90" y="220"></point>
+        <point x="109" y="205"></point>
+        <point x="150" y="198"></point>
+        <point x="192" y="205"></point>
+        <point x="210" y="220"></point>
+        <point x="227" y="242"></point>
+        <point x="251" y="229"></point>
+        <point x="236" y="206"></point>
+        <point x="212" y="183"></point>
+      </polygon>
+    </shape>
+    <shape name="fish" rotatable="false" editableColorIndex="0">
+      <polygon color="-1" filled="true" marked="false">
+        <point x="44" y="131"></point>
+        <point x="21" y="87"></point>
+        <point x="15" y="86"></point>
+        <point x="0" y="120"></point>
+        <point x="15" y="150"></point>
+        <point x="0" y="180"></point>
+        <point x="13" y="214"></point>
+        <point x="20" y="212"></point>
+        <point x="45" y="166"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="135" y="195"></point>
+        <point x="119" y="235"></point>
+        <point x="95" y="218"></point>
+        <point x="76" y="210"></point>
+        <point x="46" y="204"></point>
+        <point x="60" y="165"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="75" y="45"></point>
+        <point x="83" y="77"></point>
+        <point x="71" y="103"></point>
+        <point x="86" y="114"></point>
+        <point x="166" y="78"></point>
+        <point x="135" y="60"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="30" y="136"></point>
+        <point x="151" y="77"></point>
+        <point x="226" y="81"></point>
+        <point x="280" y="119"></point>
+        <point x="292" y="146"></point>
+        <point x="292" y="160"></point>
+        <point x="287" y="170"></point>
+        <point x="270" y="195"></point>
+        <point x="195" y="210"></point>
+        <point x="151" y="212"></point>
+        <point x="30" y="166"></point>
+      </polygon>
+      <circle x="215" y="106" marked="false" color="255" diameter="30" filled="true"></circle>
+    </shape>
+    <shape name="flag" rotatable="false" editableColorIndex="0">
+      <rectangle endX="75" startY="15" marked="true" color="-1920102913" endY="300" startX="60" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="90" y="150"></point>
+        <point x="270" y="90"></point>
+        <point x="90" y="30"></point>
+      </polygon>
+      <line endX="90" startY="135" marked="true" color="-1920102913" endY="135" startX="75"></line>
+      <line endX="90" startY="45" marked="true" color="-1920102913" endY="45" startX="75"></line>
+    </shape>
+    <shape name="flower" rotatable="false" editableColorIndex="0">
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="135" y="120"></point>
+        <point x="165" y="165"></point>
+        <point x="180" y="210"></point>
+        <point x="180" y="240"></point>
+        <point x="150" y="300"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="240"></point>
+        <point x="195" y="195"></point>
+        <point x="165" y="135"></point>
+      </polygon>
+      <circle x="85" y="132" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="130" y="147" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="192" y="85" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="85" y="40" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="177" y="40" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="177" y="132" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="70" y="85" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="130" y="25" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="96" y="51" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="113" y="68" marked="false" color="255" diameter="74" filled="true"></circle>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="189" y="233"></point>
+        <point x="219" y="188"></point>
+        <point x="249" y="173"></point>
+        <point x="279" y="188"></point>
+        <point x="234" y="218"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="180" y="255"></point>
+        <point x="150" y="210"></point>
+        <point x="105" y="210"></point>
+        <point x="75" y="240"></point>
+        <point x="135" y="240"></point>
+      </polygon>
+    </shape>
+    <shape name="house" rotatable="false" editableColorIndex="0">
+      <rectangle endX="255" startY="120" marked="true" color="-1920102913" endY="285" startX="45" filled="true"></rectangle>
+      <rectangle endX="180" startY="210" marked="false" color="255" endY="285" startX="120" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="15" y="120"></point>
+        <point x="150" y="15"></point>
+        <point x="285" y="120"></point>
+      </polygon>
+      <line endX="270" startY="120" marked="false" color="255" endY="120" startX="30"></line>
+    </shape>
+    <shape name="leaf" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="210"></point>
+        <point x="135" y="195"></point>
+        <point x="120" y="210"></point>
+        <point x="60" y="210"></point>
+        <point x="30" y="195"></point>
+        <point x="60" y="180"></point>
+        <point x="60" y="165"></point>
+        <point x="15" y="135"></point>
+        <point x="30" y="120"></point>
+        <point x="15" y="105"></point>
+        <point x="40" y="104"></point>
+        <point x="45" y="90"></point>
+        <point x="60" y="90"></point>
+        <point x="90" y="105"></point>
+        <point x="105" y="120"></point>
+        <point x="120" y="120"></point>
+        <point x="105" y="60"></point>
+        <point x="120" y="60"></point>
+        <point x="135" y="30"></point>
+        <point x="150" y="15"></point>
+        <point x="165" y="30"></point>
+        <point x="180" y="60"></point>
+        <point x="195" y="60"></point>
+        <point x="180" y="120"></point>
+        <point x="195" y="120"></point>
+        <point x="210" y="105"></point>
+        <point x="240" y="90"></point>
+        <point x="255" y="90"></point>
+        <point x="263" y="104"></point>
+        <point x="285" y="105"></point>
+        <point x="270" y="120"></point>
+        <point x="285" y="135"></point>
+        <point x="240" y="165"></point>
+        <point x="240" y="180"></point>
+        <point x="270" y="195"></point>
+        <point x="240" y="210"></point>
+        <point x="180" y="210"></point>
+        <point x="165" y="195"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="195"></point>
+        <point x="135" y="240"></point>
+        <point x="120" y="255"></point>
+        <point x="105" y="255"></point>
+        <point x="105" y="285"></point>
+        <point x="135" y="285"></point>
+        <point x="165" y="240"></point>
+        <point x="165" y="195"></point>
+      </polygon>
+    </shape>
+    <shape name="line" rotatable="true" editableColorIndex="0">
+      <line endX="150" startY="0" marked="true" color="-1920102913" endY="300" startX="150"></line>
+    </shape>
+    <shape name="line half" rotatable="true" editableColorIndex="0">
+      <line endX="150" startY="0" marked="true" color="-1920102913" endY="150" startX="150"></line>
+    </shape>
+    <shape name="pentagon" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="15"></point>
+        <point x="15" y="120"></point>
+        <point x="60" y="285"></point>
+        <point x="240" y="285"></point>
+        <point x="285" y="120"></point>
+      </polygon>
+    </shape>
+    <shape name="person" rotatable="false" editableColorIndex="0">
+      <circle x="110" y="5" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="120" y="195"></point>
+        <point x="90" y="285"></point>
+        <point x="105" y="300"></point>
+        <point x="135" y="300"></point>
+        <point x="150" y="225"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="300"></point>
+        <point x="210" y="285"></point>
+        <point x="180" y="195"></point>
+        <point x="195" y="90"></point>
+      </polygon>
+      <rectangle endX="172" startY="79" marked="true" color="-1920102913" endY="94" startX="127" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="195" y="90"></point>
+        <point x="240" y="150"></point>
+        <point x="225" y="180"></point>
+        <point x="165" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="60" y="150"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="105"></point>
+      </polygon>
+    </shape>
+    <shape name="plant" rotatable="false" editableColorIndex="0">
+      <rectangle endX="165" startY="90" marked="true" color="-1920102913" endY="300" startX="135" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="255"></point>
+        <point x="90" y="210"></point>
+        <point x="45" y="195"></point>
+        <point x="75" y="255"></point>
+        <point x="135" y="285"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="255"></point>
+        <point x="210" y="210"></point>
+        <point x="255" y="195"></point>
+        <point x="225" y="255"></point>
+        <point x="165" y="285"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="180"></point>
+        <point x="90" y="135"></point>
+        <point x="45" y="120"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="180"></point>
+        <point x="165" y="210"></point>
+        <point x="225" y="180"></point>
+        <point x="255" y="120"></point>
+        <point x="210" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="105"></point>
+        <point x="90" y="60"></point>
+        <point x="45" y="45"></point>
+        <point x="75" y="105"></point>
+        <point x="135" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="105"></point>
+        <point x="165" y="135"></point>
+        <point x="225" y="105"></point>
+        <point x="255" y="45"></point>
+        <point x="210" y="60"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="90"></point>
+        <point x="120" y="45"></point>
+        <point x="150" y="15"></point>
+        <point x="180" y="45"></point>
+        <point x="165" y="90"></point>
+      </polygon>
+    </shape>
+    <shape name="sheep" rotatable="false" editableColorIndex="15">
+      <circle x="203" y="65" marked="true" color="-1" diameter="88" filled="true"></circle>
+      <circle x="70" y="65" marked="true" color="-1" diameter="162" filled="true"></circle>
+      <circle x="150" y="105" marked="true" color="-1" diameter="120" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="218" y="120"></point>
+        <point x="240" y="165"></point>
+        <point x="255" y="165"></point>
+        <point x="278" y="120"></point>
+      </polygon>
+      <circle x="214" y="72" marked="false" color="-1920102913" diameter="67" filled="true"></circle>
+      <rectangle endX="179" startY="223" marked="true" color="-1" endY="298" startX="164" filled="true"></rectangle>
+      <polygon color="-1" filled="true" marked="true">
+        <point x="45" y="285"></point>
+        <point x="30" y="285"></point>
+        <point x="30" y="240"></point>
+        <point x="15" y="195"></point>
+        <point x="45" y="210"></point>
+      </polygon>
+      <circle x="3" y="83" marked="true" color="-1" diameter="150" filled="true"></circle>
+      <rectangle endX="80" startY="221" marked="true" color="-1" endY="296" startX="65" filled="true"></rectangle>
+      <polygon color="-1" filled="true" marked="true">
+        <point x="195" y="285"></point>
+        <point x="210" y="285"></point>
+        <point x="210" y="240"></point>
+        <point x="240" y="210"></point>
+        <point x="195" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="276" y="85"></point>
+        <point x="285" y="105"></point>
+        <point x="302" y="99"></point>
+        <point x="294" y="83"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="219" y="85"></point>
+        <point x="210" y="105"></point>
+        <point x="193" y="99"></point>
+        <point x="201" y="83"></point>
+      </polygon>
+    </shape>
+    <shape name="square" rotatable="false" editableColorIndex="0">
+      <rectangle endX="270" startY="30" marked="true" color="-1920102913" endY="270" startX="30" filled="true"></rectangle>
+    </shape>
+    <shape name="square 2" rotatable="false" editableColorIndex="0">
+      <rectangle endX="270" startY="30" marked="true" color="-1920102913" endY="270" startX="30" filled="true"></rectangle>
+      <rectangle endX="240" startY="60" marked="false" color="255" endY="240" startX="60" filled="true"></rectangle>
+    </shape>
+    <shape name="star" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="151" y="1"></point>
+        <point x="185" y="108"></point>
+        <point x="298" y="108"></point>
+        <point x="207" y="175"></point>
+        <point x="242" y="282"></point>
+        <point x="151" y="216"></point>
+        <point x="59" y="282"></point>
+        <point x="94" y="175"></point>
+        <point x="3" y="108"></point>
+        <point x="116" y="108"></point>
+      </polygon>
+    </shape>
+    <shape name="target" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+      <circle x="60" y="60" marked="true" color="-1920102913" diameter="180" filled="true"></circle>
+      <circle x="90" y="90" marked="false" color="255" diameter="120" filled="true"></circle>
+      <circle x="120" y="120" marked="true" color="-1920102913" diameter="60" filled="true"></circle>
+    </shape>
+    <shape name="tree" rotatable="false" editableColorIndex="0">
+      <circle x="118" y="3" marked="true" color="-1920102913" diameter="94" filled="true"></circle>
+      <rectangle endX="180" startY="195" marked="false" color="-1653716737" endY="300" startX="120" filled="true"></rectangle>
+      <circle x="65" y="21" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="116" y="41" marked="true" color="-1920102913" diameter="127" filled="true"></circle>
+      <circle x="45" y="90" marked="true" color="-1920102913" diameter="120" filled="true"></circle>
+      <circle x="104" y="74" marked="true" color="-1920102913" diameter="152" filled="true"></circle>
+    </shape>
+    <shape name="triangle" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="30"></point>
+        <point x="15" y="255"></point>
+        <point x="285" y="255"></point>
+      </polygon>
+    </shape>
+    <shape name="triangle 2" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="30"></point>
+        <point x="15" y="255"></point>
+        <point x="285" y="255"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="151" y="99"></point>
+        <point x="225" y="223"></point>
+        <point x="75" y="224"></point>
+      </polygon>
+    </shape>
+    <shape name="truck" rotatable="false" editableColorIndex="0">
+      <rectangle endX="195" startY="45" marked="true" color="-1920102913" endY="187" startX="4" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="296" y="193"></point>
+        <point x="296" y="150"></point>
+        <point x="259" y="134"></point>
+        <point x="244" y="104"></point>
+        <point x="208" y="104"></point>
+        <point x="207" y="194"></point>
+      </polygon>
+      <rectangle endX="195" startY="60" marked="false" color="-1" endY="105" startX="195" filled="true"></rectangle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="238" y="112"></point>
+        <point x="252" y="141"></point>
+        <point x="219" y="141"></point>
+        <point x="218" y="112"></point>
+      </polygon>
+      <circle x="234" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <rectangle endX="214" startY="185" marked="true" color="-1920102913" endY="194" startX="181" filled="true"></rectangle>
+      <circle x="144" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <circle x="24" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <circle x="24" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+      <circle x="144" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+      <circle x="234" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+    </shape>
+    <shape name="turtle" rotatable="true" editableColorIndex="0">
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="215" y="204"></point>
+        <point x="240" y="233"></point>
+        <point x="246" y="254"></point>
+        <point x="228" y="266"></point>
+        <point x="215" y="252"></point>
+        <point x="193" y="210"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="195" y="90"></point>
+        <point x="225" y="75"></point>
+        <point x="245" y="75"></point>
+        <point x="260" y="89"></point>
+        <point x="269" y="108"></point>
+        <point x="261" y="124"></point>
+        <point x="240" y="105"></point>
+        <point x="225" y="105"></point>
+        <point x="210" y="105"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="105" y="90"></point>
+        <point x="75" y="75"></point>
+        <point x="55" y="75"></point>
+        <point x="40" y="89"></point>
+        <point x="31" y="108"></point>
+        <point x="39" y="124"></point>
+        <point x="60" y="105"></point>
+        <point x="75" y="105"></point>
+        <point x="90" y="105"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="132" y="85"></point>
+        <point x="134" y="64"></point>
+        <point x="107" y="51"></point>
+        <point x="108" y="17"></point>
+        <point x="150" y="2"></point>
+        <point x="192" y="18"></point>
+        <point x="192" y="52"></point>
+        <point x="169" y="65"></point>
+        <point x="172" y="87"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="85" y="204"></point>
+        <point x="60" y="233"></point>
+        <point x="54" y="254"></point>
+        <point x="72" y="266"></point>
+        <point x="85" y="252"></point>
+        <point x="107" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="119" y="75"></point>
+        <point x="179" y="75"></point>
+        <point x="209" y="101"></point>
+        <point x="224" y="135"></point>
+        <point x="220" y="225"></point>
+        <point x="175" y="261"></point>
+        <point x="128" y="261"></point>
+        <point x="81" y="224"></point>
+        <point x="74" y="135"></point>
+        <point x="88" y="99"></point>
+      </polygon>
+    </shape>
+    <shape name="wheel" rotatable="false" editableColorIndex="0">
+      <circle x="3" y="3" marked="true" color="-1920102913" diameter="294" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+      <line endX="150" startY="285" marked="true" color="-1920102913" endY="15" startX="150"></line>
+      <line endX="285" startY="150" marked="true" color="-1920102913" endY="150" startX="15"></line>
+      <circle x="120" y="120" marked="true" color="-1920102913" diameter="60" filled="true"></circle>
+      <line endX="79" startY="40" marked="true" color="-1920102913" endY="269" startX="216"></line>
+      <line endX="269" startY="84" marked="true" color="-1920102913" endY="221" startX="40"></line>
+      <line endX="269" startY="216" marked="true" color="-1920102913" endY="79" startX="40"></line>
+      <line endX="221" startY="40" marked="true" color="-1920102913" endY="269" startX="84"></line>
+    </shape>
+    <shape name="wolf" rotatable="false" editableColorIndex="0">
+      <polygon color="255" filled="true" marked="false">
+        <point x="253" y="133"></point>
+        <point x="245" y="131"></point>
+        <point x="245" y="133"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="2" y="194"></point>
+        <point x="13" y="197"></point>
+        <point x="30" y="191"></point>
+        <point x="38" y="193"></point>
+        <point x="38" y="205"></point>
+        <point x="20" y="226"></point>
+        <point x="20" y="257"></point>
+        <point x="27" y="265"></point>
+        <point x="38" y="266"></point>
+        <point x="40" y="260"></point>
+        <point x="31" y="253"></point>
+        <point x="31" y="230"></point>
+        <point x="60" y="206"></point>
+        <point x="68" y="198"></point>
+        <point x="75" y="209"></point>
+        <point x="66" y="228"></point>
+        <point x="65" y="243"></point>
+        <point x="82" y="261"></point>
+        <point x="84" y="268"></point>
+        <point x="100" y="267"></point>
+        <point x="103" y="261"></point>
+        <point x="77" y="239"></point>
+        <point x="79" y="231"></point>
+        <point x="100" y="207"></point>
+        <point x="98" y="196"></point>
+        <point x="119" y="201"></point>
+        <point x="143" y="202"></point>
+        <point x="160" y="195"></point>
+        <point x="166" y="210"></point>
+        <point x="172" y="213"></point>
+        <point x="173" y="238"></point>
+        <point x="167" y="251"></point>
+        <point x="160" y="248"></point>
+        <point x="154" y="265"></point>
+        <point x="169" y="264"></point>
+        <point x="178" y="247"></point>
+        <point x="186" y="240"></point>
+        <point x="198" y="260"></point>
+        <point x="200" y="271"></point>
+        <point x="217" y="271"></point>
+        <point x="219" y="262"></point>
+        <point x="207" y="258"></point>
+        <point x="195" y="230"></point>
+        <point x="192" y="198"></point>
+        <point x="210" y="184"></point>
+        <point x="227" y="164"></point>
+        <point x="242" y="144"></point>
+        <point x="259" y="145"></point>
+        <point x="284" y="151"></point>
+        <point x="277" y="141"></point>
+        <point x="293" y="140"></point>
+        <point x="299" y="134"></point>
+        <point x="297" y="127"></point>
+        <point x="273" y="119"></point>
+        <point x="270" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="-1" y="195"></point>
+        <point x="14" y="180"></point>
+        <point x="36" y="166"></point>
+        <point x="40" y="153"></point>
+        <point x="53" y="140"></point>
+        <point x="82" y="131"></point>
+        <point x="134" y="133"></point>
+        <point x="159" y="126"></point>
+        <point x="188" y="115"></point>
+        <point x="227" y="108"></point>
+        <point x="236" y="102"></point>
+        <point x="238" y="98"></point>
+        <point x="268" y="86"></point>
+        <point x="269" y="92"></point>
+        <point x="281" y="87"></point>
+        <point x="269" y="103"></point>
+        <point x="269" y="113"></point>
+      </polygon>
+    </shape>
+    <shape name="x" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="270" y="75"></point>
+        <point x="225" y="30"></point>
+        <point x="30" y="225"></point>
+        <point x="75" y="270"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="30" y="75"></point>
+        <point x="75" y="30"></point>
+        <point x="270" y="225"></point>
+        <point x="225" y="270"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <previewCommands>setup repeat 75 [ go ]</previewCommands>
+  <experiments>
+    <experiment name="UCB_Ocupacion_14dias_Factorial" repetitions="3" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="20160">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[ticks >= dias-simulacion * 1440]]></exitCondition>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>count turtles</metric>
+        <metric>count turtles with [estado = "buscando"]</metric>
+        <metric>count turtles with [estado = "ocupado"]</metric>
+        <metric>count turtles with [estado = "descansando"]</metric>
+        <metric>count turtles with [estado = "en_transito"]</metric>
+        <metric>count turtles with [estado = "saliendo"]</metric>
+        <metric>count turtles with [en-grupo?]</metric>
+        <metric>ocupacion-piso-0</metric>
+        <metric>ocupacion-piso-1</metric>
+        <metric>ocupacion-piso-2</metric>
+        <metric>ocupacion-piso-3</metric>
+        <metric>ocupacion-piso-4</metric>
+        <metric>ocupacion-piso-5</metric>
+        <metric>puestos-fisicamente-ocupados</metric>
+        <metric>puestos-por-mochila</metric>
+        <metric>puestos-reservados</metric>
+        <metric>flujo-a-agora</metric>
+        <metric>flujo-a-biblioteca</metric>
+        <metric>total-llegadas</metric>
+        <metric>rechazos-acumulados</metric>
+        <metric>tasa-rechazo</metric>
+        <metric>ruido-promedio-agora</metric>
+        <metric>ruido-promedio-piso-1</metric>
+        <metric>ruido-promedio-piso-3</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="tiempo-max-mochila">
+          <value value="10"></value>
+          <value value="25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="ruido-agora-base">
+          <value value="30"></value>
+          <value value="70"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="acople-ruido-agora-biblio">
+          <value value="0"></value>
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="prob-en-grupo">
+          <value value="0.1"></value>
+          <value value="0.4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dias-simulacion">
+          <value value="14"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regla-desvio">
+          <value value="&quot;otro-piso-biblio&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="UCB_Prueba_1dia" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="1440">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[ticks >= dias-simulacion * 1440]]></exitCondition>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>count turtles</metric>
+        <metric>total-llegadas</metric>
+        <metric>puestos-fisicamente-ocupados</metric>
+        <metric>rechazos-acumulados</metric>
+        <metric>tasa-rechazo</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="tiempo-max-mochila">
+          <value value="15"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="ruido-agora-base">
+          <value value="40"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="acople-ruido-agora-biblio">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="prob-en-grupo">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dias-simulacion">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regla-desvio">
+          <value value="&quot;otro-piso-biblio&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="UCB_Sensibilidad_Mochilas_14dias" repetitions="3" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="20160">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[ticks >= dias-simulacion * 1440]]></exitCondition>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>puestos-por-mochila</metric>
+        <metric>puestos-fisicamente-ocupados</metric>
+        <metric>puestos-reservados</metric>
+        <metric>puestos-usados-total</metric>
+        <metric>ocupacion-piso-1</metric>
+        <metric>ocupacion-piso-2</metric>
+        <metric>ocupacion-piso-3</metric>
+        <metric>total-llegadas</metric>
+        <metric>rechazos-acumulados</metric>
+        <metric>tasa-rechazo</metric>
+        <metric>usuarios-en-cierre</metric>
+        <metric>total-usuarios-cierre</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="tiempo-max-mochila">
+          <value value="10"></value>
+          <value value="15"></value>
+          <value value="25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="ruido-agora-base">
+          <value value="40"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="acople-ruido-agora-biblio">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="prob-en-grupo">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dias-simulacion">
+          <value value="14"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regla-desvio">
+          <value value="&quot;otro-piso-biblio&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="UCB_Ruido_Acoplamiento_14dias" repetitions="3" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="20160">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[ticks >= dias-simulacion * 1440]]></exitCondition>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>ruido-promedio-agora</metric>
+        <metric>ruido-promedio-piso-1</metric>
+        <metric>ruido-promedio-piso-2</metric>
+        <metric>ruido-promedio-piso-3</metric>
+        <metric>ruido-promedio-piso-4</metric>
+        <metric>ruido-promedio-piso-5</metric>
+        <metric>ocupacion-piso-0</metric>
+        <metric>ocupacion-piso-1</metric>
+        <metric>ocupacion-piso-2</metric>
+        <metric>ocupacion-piso-3</metric>
+        <metric>ocupacion-piso-4</metric>
+        <metric>ocupacion-piso-5</metric>
+        <metric>puestos-fisicamente-ocupados</metric>
+        <metric>flujo-a-agora</metric>
+        <metric>flujo-a-biblioteca</metric>
+        <metric>total-llegadas</metric>
+        <metric>rechazos-acumulados</metric>
+        <metric>tasa-rechazo</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="tiempo-max-mochila">
+          <value value="15"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="ruido-agora-base">
+          <value value="30"></value>
+          <value value="50"></value>
+          <value value="70"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="acople-ruido-agora-biblio">
+          <value value="0"></value>
+          <value value="0.25"></value>
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="prob-en-grupo">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dias-simulacion">
+          <value value="14"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regla-desvio">
+          <value value="&quot;otro-piso-biblio&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="UCB_Agrupacion_Desvios_14dias" repetitions="3" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="20160">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[ticks >= dias-simulacion * 1440]]></exitCondition>
+      <metrics>
+        <metric>ticks</metric>
+        <metric>count turtles</metric>
+        <metric>count turtles with [en-grupo?]</metric>
+        <metric>count turtles with [estado = "buscando"]</metric>
+        <metric>count turtles with [estado = "ocupado"]</metric>
+        <metric>count turtles with [estado = "en_transito"]</metric>
+        <metric>ocupacion-piso-0</metric>
+        <metric>ocupacion-piso-1</metric>
+        <metric>ocupacion-piso-2</metric>
+        <metric>ocupacion-piso-3</metric>
+        <metric>flujo-a-agora</metric>
+        <metric>flujo-a-biblioteca</metric>
+        <metric>total-llegadas</metric>
+        <metric>rechazos-acumulados</metric>
+        <metric>tasa-rechazo</metric>
+        <metric>usuarios-en-cierre</metric>
+        <metric>total-usuarios-cierre</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="tiempo-max-mochila">
+          <value value="15"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="ruido-agora-base">
+          <value value="40"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="acople-ruido-agora-biblio">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="prob-en-grupo">
+          <value value="0.1"></value>
+          <value value="0.25"></value>
+          <value value="0.4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dias-simulacion">
+          <value value="14"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="regla-desvio">
+          <value value="&quot;otro-piso-biblio&quot;"></value>
+          <value value="&quot;ir-a-agora&quot;"></value>
+          <value value="&quot;salir&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+  </experiments>
+</model>

@@ -1,0 +1,10 @@
+﻿hipotesis,efecto,netlogo,vensim
+H1,Mochila 15→10 min: puestos bloqueados,-0.075,-0.058
+H1,Mochila 15→10 min: ocupación Biblioteca (pp),0.626,0.624
+H4,"Acople 0→0,5: ocupación Biblioteca (pp)",-7.427,-7.527
+H4,"Acople 0→0,5: ruido Piso 1",23.563,23.588
+H4,"Acople 0→0,5: ruido Piso 3",12.223,12.338
+H2,Ruido Ágora 30→70: ocupación Ágora (pp),-4.129,-4.122
+H2,Ruido Ágora 30→70: movimientos a Biblioteca,1745.556,1685.097
+H3,"Grupos 0,1→0,4: ruido Piso 3",1.176,1.365
+H3,Regla otro-piso→ir-a-agora: movimientos al Ágora,6355.444,5980.587

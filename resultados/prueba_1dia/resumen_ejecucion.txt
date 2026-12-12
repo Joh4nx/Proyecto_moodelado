@@ -1,0 +1,6 @@
+Experimento: prueba_1dia
+Archivo: UCB_Prueba_1dia.csv
+Filas: 1441
+Ejecuciones: 1
+Factores encontrados: ninguno
+Métricas temporales calculadas: sí

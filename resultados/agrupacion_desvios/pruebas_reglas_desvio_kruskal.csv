@@ -1,0 +1,17 @@
+metrica,estadistico_kruskal,p_value,epsilon_cuadrado,n_grupos_comparados,p_ajustado_holm
+count turtles,,,0.0,3,
+count turtles with [en-grupo?],,,0.0,3,
+"count turtles with [estado = ""buscando""]",,,0.0,3,
+"count turtles with [estado = ""ocupado""]",,,0.0,3,
+"count turtles with [estado = ""en_transito""]",,,0.0,3,
+ocupacion-piso-0,,,0.0,3,
+ocupacion-piso-1,,,0.0,3,
+ocupacion-piso-2,,,0.0,3,
+ocupacion-piso-3,,,0.0,3,
+flujo-a-agora,23.14285714285714,9.431753104603051e-06,0.8809523809523808,3,2.8295259313809154e-05
+flujo-a-biblioteca,24.030427892234545,6.051442127667109e-06,0.9179344955097727,3,2.4205768510668436e-05
+total-llegadas,1.5555555555555571,0.45942582403592647,0.0,3,0.45942582403592647
+rechazos-acumulados,,,0.0,3,
+tasa-rechazo,,,0.0,3,
+usuarios-en-cierre,,,0.0,3,
+total-usuarios-cierre,18.505648854961834,9.584057466950121e-05,0.687735368956743,3,0.00019168114933900242

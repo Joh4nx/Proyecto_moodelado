@@ -1,0 +1,43 @@
+columna,tipo_detectado,valores_faltantes,faltantes_pct,valores_distintos
+[run number],str,0,0.0,9
+tiempo-max-mochila,str,0,0.0,3
+ruido-agora-base,str,0,0.0,1
+acople-ruido-agora-biblio,str,0,0.0,1
+prob-en-grupo,str,0,0.0,1
+dias-simulacion,str,0,0.0,1
+regla-desvio,str,0,0.0,1
+[step],str,0,0.0,1345
+dia-simulado,str,0,0.0,15
+dia-semana,str,0,0.0,7
+minuto-del-dia,str,0,0.0,96
+horario-abierto?,str,0,0.0,2
+count turtles,str,0,0.0,249
+"count turtles with [estado = ""buscando""]",str,0,0.0,17
+"count turtles with [estado = ""ocupado""]",str,0,0.0,163
+"count turtles with [estado = ""descansando""]",str,0,0.0,16
+"count turtles with [estado = ""en_transito""]",str,0,0.0,63
+"count turtles with [estado = ""saliendo""]",str,0,0.0,47
+count turtles with [en-grupo?],str,0,0.0,45
+ocupacion-piso-0,str,0,0.0,33
+ocupacion-piso-1,str,0,0.0,39
+ocupacion-piso-2,str,0,0.0,67
+ocupacion-piso-3,str,0,0.0,41
+ocupacion-piso-4,str,0,0.0,18
+ocupacion-piso-5,str,0,0.0,15
+puestos-fisicamente-ocupados,str,0,0.0,169
+puestos-por-mochila,str,0,0.0,7
+puestos-reservados,str,0,0.0,63
+flujo-a-agora,str,0,0.0,3554
+flujo-a-biblioteca,str,0,0.0,2178
+total-llegadas,str,0,0.0,5407
+rechazos-acumulados,str,0,0.0,1
+tasa-rechazo,str,0,0.0,1
+tasa-llegada,str,0,0.0,6373
+ruido-promedio-agora,str,0,0.0,777
+ruido-promedio-piso-1,str,0,0.0,4936
+ruido-promedio-piso-2,str,0,0.0,5503
+ruido-promedio-piso-3,str,0,0.0,4565
+ruido-promedio-piso-4,str,0,0.0,2969
+ruido-promedio-piso-5,str,0,0.0,2504
+usuarios-en-cierre,str,0,0.0,39
+total-usuarios-cierre,str,0,0.0,97

@@ -1,0 +1,4 @@
+﻿tiempo-max-mochila,mochilas_media_mean,mochilas_media_std,mochilas_max_mean,mochilas_max_std,pct_media_biblio_mean,pct_media_biblio_std,rechazos-acumulados_mean,rechazos-acumulados_std,total-llegadas_mean,total-llegadas_std
+10,0.618,0.015,4.667,0.577,28.597,0.102,0.0,0.0,17236.0,15.716
+15,0.694,0.017,6.667,2.887,27.97,0.167,0.0,0.0,17297.0,50.922
+25,0.684,0.024,5.667,0.577,27.816,0.39,0.0,0.0,17308.333,157.357

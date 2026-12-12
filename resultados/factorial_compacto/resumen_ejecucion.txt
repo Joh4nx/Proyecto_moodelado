@@ -1,0 +1,6 @@
+Experimento: factorial_compacto
+Archivo: UCB_Factorial_Compacto_14dias.csv
+Filas: 64560
+Ejecuciones: 48
+Factores encontrados: tiempo-max-mochila, ruido-agora-base, acople-ruido-agora-biblio, prob-en-grupo
+Métricas temporales calculadas: sí

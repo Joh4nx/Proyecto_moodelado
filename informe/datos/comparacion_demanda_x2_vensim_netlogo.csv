@@ -1,0 +1,19 @@
+﻿indicador,clave,netlogo_media,netlogo_sd,vensim,diferencia,dif_relativa_%
+Ocupación media Biblioteca (%),pct_media_biblio,48.0327,0.2472,47.6569,-0.3758,-0.7823
+Ocupación media Ágora (%),pct_media_agora,11.6368,0.1212,11.5541,-0.0827,-0.7107
+Ocupación media Piso 1 (%),pct_media_p1,47.9818,0.7042,50.619,2.6372,5.4963
+Ocupación media Piso 2 (%),pct_media_p2,64.0649,0.5325,67.5337,3.4688,5.4144
+Ocupación media Piso 3 (%),pct_media_p3,47.4772,0.3163,40.3812,-7.096,-14.9461
+Ocupación media Piso 4 (%),pct_media_p4,34.4221,0.6568,35.4254,1.0033,2.9146
+Ocupación media Piso 5 (%),pct_media_p5,20.4735,0.7211,20.3612,-0.1123,-0.5487
+Puestos con mochila (media),mochilas_media,1.1791,0.0361,1.243,0.064,5.4239
+Ruido medio Ágora,ruido_p0,45.5881,0.1438,45.6378,0.0497,0.109
+Ruido medio Piso 1,ruido_p1,44.5331,0.1691,44.5246,-0.0085,-0.0191
+Ruido medio Piso 2,ruido_p2,37.3523,0.131,37.8926,0.5403,1.4464
+Ruido medio Piso 3,ruido_p3,49.5743,0.0927,48.5192,-1.0551,-2.1284
+Ruido medio Piso 4,ruido_p4,38.9177,0.1423,39.1495,0.2317,0.5954
+Ruido medio Piso 5,ruido_p5,26.3259,0.0883,26.2571,-0.0688,-0.2612
+Movimientos hacia el Ágora,flujo-a-agora,9356.8,92.5808,9278.391,-78.409,-0.838
+Movimientos hacia la Biblioteca,flujo-a-biblioteca,4579.6,95.0279,4773.8909,194.2909,4.2425
+Llegadas en 14 días,total-llegadas,34547.0,165.6517,34509.25,-37.75,-0.1093
+Rechazos,rechazos-acumulados,570.6,72.4175,290.8068,-279.7932,-49.0349

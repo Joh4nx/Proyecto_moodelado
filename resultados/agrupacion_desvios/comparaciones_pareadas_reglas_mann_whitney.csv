@@ -1,0 +1,49 @@
+metrica,regla_a,regla_b,mediana_a,mediana_b,diferencia_mediana_b_menos_a,rank_biserial_a_vs_b,p_value,n_a,n_b,p_ajustado_holm_por_metrica
+count turtles,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+count turtles,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+count turtles,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+count turtles with [en-grupo?],otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+count turtles with [en-grupo?],otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+count turtles with [en-grupo?],ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""buscando""]",otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""buscando""]",otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""buscando""]",ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""ocupado""]",otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""ocupado""]",otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""ocupado""]",ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""en_transito""]",otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""en_transito""]",otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+"count turtles with [estado = ""en_transito""]",ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-0,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-0,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-0,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-1,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-1,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-1,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-2,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-2,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-2,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-3,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-3,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+ocupacion-piso-3,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+flujo-a-agora,otro-piso-biblio,ir-a-agora,4621.0,10935.0,6314.0,-1.0,0.00041229480206169127,9,9,0.0012368844061850738
+flujo-a-agora,otro-piso-biblio,salir,4621.0,4316.0,-305.0,1.0,0.00041229480206169127,9,9,0.0012368844061850738
+flujo-a-agora,ir-a-agora,salir,10935.0,4316.0,-6619.0,1.0,0.00041229480206169127,9,9,0.0012368844061850738
+flujo-a-biblioteca,otro-piso-biblio,ir-a-agora,2266.0,6991.0,4725.0,-1.0,0.0004094601088531576,9,9,0.00047871376849175685
+flujo-a-biblioteca,otro-piso-biblio,salir,2266.0,0.0,-2266.0,1.0,0.00015957125616391894,9,9,0.00047871376849175685
+flujo-a-biblioteca,ir-a-agora,salir,6991.0,0.0,-6991.0,1.0,0.00016100130228057156,9,9,0.00047871376849175685
+total-llegadas,otro-piso-biblio,ir-a-agora,17260.0,17299.0,39.0,0.2098765432098766,0.47992869214595724,9,9,0.9598573842919145
+total-llegadas,otro-piso-biblio,salir,17260.0,17243.0,-17.0,0.308641975308642,0.28931483238198774,9,9,0.8679444971459632
+total-llegadas,ir-a-agora,salir,17299.0,17243.0,-56.0,0.2098765432098766,0.47992869214595724,9,9,0.9598573842919145
+rechazos-acumulados,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+rechazos-acumulados,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+rechazos-acumulados,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+tasa-rechazo,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+tasa-rechazo,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+tasa-rechazo,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+usuarios-en-cierre,otro-piso-biblio,ir-a-agora,0.0,0.0,0.0,0.0,,9,9,
+usuarios-en-cierre,otro-piso-biblio,salir,0.0,0.0,0.0,0.0,,9,9,
+usuarios-en-cierre,ir-a-agora,salir,0.0,0.0,0.0,0.0,,9,9,
+total-usuarios-cierre,otro-piso-biblio,ir-a-agora,562.0,587.0,25.0,-0.4444444444444444,0.1220838647174372,9,9,0.1220838647174372
+total-usuarios-cierre,otro-piso-biblio,salir,562.0,468.0,-94.0,1.0,0.00041229480206169127,9,9,0.0012368844061850738
+total-usuarios-cierre,ir-a-agora,salir,587.0,468.0,-119.0,1.0,0.00041229480206169127,9,9,0.0012368844061850738

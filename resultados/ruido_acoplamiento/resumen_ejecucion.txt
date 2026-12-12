@@ -1,0 +1,6 @@
+Experimento: ruido_acoplamiento
+Archivo: UCB_Ruido_Acoplamiento_14dias.csv
+Filas: 36315
+Ejecuciones: 27
+Factores encontrados: ruido-agora-base, acople-ruido-agora-biblio
+Métricas temporales calculadas: sí

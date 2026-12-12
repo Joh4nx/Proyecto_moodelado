@@ -1,0 +1,6 @@
+Experimento: sensibilidad_mochilas
+Archivo: UCB_Sensibilidad_Mochilas_14dias.csv
+Filas: 12105
+Ejecuciones: 9
+Factores encontrados: tiempo-max-mochila
+Métricas temporales calculadas: sí

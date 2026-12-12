@@ -1,0 +1,5 @@
+Filas: 1441
+Columnas: 42
+Duplicados run-step: 0
+Filas malformadas omitidas al leer: 0
+Columnas con faltantes: 0

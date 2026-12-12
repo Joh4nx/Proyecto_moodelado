@@ -1,0 +1,6 @@
+Inf_Base_14dias 34s rows=100812
+Inf_Mochilas_14dias 56s rows=181456
+Inf_Ruido_Acoplamiento_14dias 114s rows=544354
+Inf_Agrupacion_Desvios_14dias 102s rows=544354
+Inf_Factorial_14dias 153s rows=967735
+DONE
